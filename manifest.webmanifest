@@ -1,0 +1,21 @@
+{
+  "name": "My Playlists",
+  "short_name": "My Playlists",
+  "description": "Toutes mes playlists (Spotify, Deezer, YouTube…) rangées à ma façon, sans compte ni pub",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#04051a",
+  "theme_color": "#3b6df0",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "share_target": {
+    "action": "./",
+    "method": "GET",
+    "params": {"title": "title", "text": "text", "url": "url"}
+  }
+}
