@@ -365,9 +365,9 @@ select option{color:#3b4fd8;background:#fff}
 #f-man{display:inline;background:none!important;border:0!important;box-shadow:none!important;padding:0;margin:0 0 0 4px;text-decoration:underline;color:inherit;font:inherit;cursor:pointer}
 #f-chain{display:block;width:100%;margin:6px 0 0;padding:4px;background:none!important;border:0!important;box-shadow:none!important;font-size:.85rem;text-decoration:underline;color:var(--mut)}
 /* My Playlists */
-.sp.psp{background:#1db954}.sp.pdz{background:#a238ff}.sp.pyt{background:#ff3b3b}.sp.pam{background:#fa2d48}
+.sp.psp{background:#1db954}.sp.pdz{background:#a238ff}.sp.pyt{background:#ff3b3b}.sp.pam{background:#fa2d48}.sp.paz{background:#0e8a96}
 .tag.pf{color:#fff!important;-webkit-text-fill-color:#fff;background:#6b7280!important;border:0!important}
-.tag.pf.psp{background:#1db954!important}.tag.pf.pdz{background:#a238ff!important}.tag.pf.pyt{background:#e5302f!important}.tag.pf.pam{background:#fa2d48!important}
+.tag.pf.psp{background:#1db954!important}.tag.pf.pdz{background:#a238ff!important}.tag.pf.pyt{background:#e5302f!important}.tag.pf.pam{background:#fa2d48!important}.tag.pf.paz{background:#0e8a96!important}
 li .po.pph{width:76px;height:76px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:2rem;color:#fff;background:linear-gradient(135deg,#8b3dff,#22c3ff);flex:none;align-self:center}
 #ed .sheet #f-u::placeholder{color:#fff;opacity:.92}
 /* ---- Accueil : la molette ---- */
@@ -466,7 +466,7 @@ li .po.pph{width:76px;height:76px;border-radius:12px;display:flex;align-items:ce
   <details class="cfx" id="cfx"><summary><span class="acts facts"><button type="button" id="nfold">Nouveau dossier</button></span><span class="flt">Filtrer</span><p class="sub" id="cnt"></p></summary>
   <div class="row">
     <select id="fs" aria-label="Filtrer par statut"><option value="">Toutes les playlists</option><option value="v">♥ Coups de cœur</option></select>
-    <select id="ff" aria-label="Filtrer par plateforme"><option value="">Toutes les plateformes</option><option>Spotify</option><option>Deezer</option><option>YouTube Music</option><option>Apple Music</option><option>Autre</option></select>
+    <select id="ff" aria-label="Filtrer par plateforme"><option value="">Toutes les plateformes</option><option>Spotify</option><option>Deezer</option><option>YouTube Music</option><option>Apple Music</option><option>Amazon Music</option><option>Autre</option></select>
   </div>
   <div class="row">
     <select id="fg" aria-label="Filtrer par ambiance"><option value="">Toutes les ambiances</option></select>
@@ -512,7 +512,7 @@ li .po.pph{width:76px;height:76px;border-radius:12px;display:flex;align-items:ce
     <div id="edf" hidden>
     <label for="f-t">Nom</label><input id="f-t" autocomplete="off">
     <div class="row">
-      <div><label for="f-f">Plateforme</label><select id="f-f"><option>Spotify</option><option>Deezer</option><option>YouTube Music</option><option>Apple Music</option><option>Autre</option></select></div>
+      <div><label for="f-f">Plateforme</label><select id="f-f"><option>Spotify</option><option>Deezer</option><option>YouTube Music</option><option>Apple Music</option><option>Amazon Music</option><option>Autre</option></select></div>
       <div><label for="f-nt">Nombre de titres</label><input id="f-nt" inputmode="numeric" maxlength="5"></div>
     </div>
     <label for="f-a">Créée par</label><input id="f-a" autocomplete="off">
@@ -528,7 +528,7 @@ li .po.pph{width:76px;height:76px;border-radius:12px;display:flex;align-items:ce
 
 <script>
 (function(){
-var FMT=['Spotify','Deezer','YouTube Music','Apple Music','Autre'],URE=/^https:\/\/[^\s"'<>]{8,400}$/;
+var FMT=['Spotify','Deezer','YouTube Music','Apple Music','Amazon Music','Autre'],AMZ=/^https?:\/\/(music\.amazon\.|(www\.)?amazon\.[a-z.]+\/music\/)/i,URE=/^https:\/\/[^\s"'<>]{8,400}$/;
 var GN={};
 var KEY='mypl-collection-v1',items=[],cur=null,poster='',ok=true,tmr=null,srv=false,cwd=null,sup=false,dr=null,synced=false,dirty=false,DK='mypl-dirty',tctl=null,IDRE=/^[A-Za-z0-9_-]{1,40}$/,PRE=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 try{dirty=!!localStorage.getItem(DK)}catch(e){}
@@ -550,6 +550,7 @@ function clean(a){
       if(Array.isArray(x.sy)){var sy=x.sy.filter(function(g){return typeof g==='string'&&g.trim()}).map(function(g){return g.slice(0,40)}).slice(0,10);if(sy.length)d.sy=sy}
       if(Array.isArray(x.ar)){var ar=x.ar.filter(function(g){return typeof g==='string'&&g.trim()}).map(function(g){return g.slice(0,80)}).slice(0,10);if(ar.length)d.ar=ar}
       if(typeof x.url==='string'&&URE.test(x.url))d.url=x.url;
+      if(d.f==='Autre'&&d.url&&AMZ.test(d.url))d.f='Amazon Music';
       if(typeof x.im==='string'&&URE.test(x.im))d.im=x.im;
       if(typeof x.nt==='number'&&x.nt>=0&&x.nt<100000)d.nt=Math.round(x.nt);
       if(typeof x.dz==='string'&&/^\d{1,15}$/.test(x.dz))d.dz=x.dz;
@@ -721,7 +722,7 @@ setInterval(function(){if(gOn&&!needLogin&&(!synced||dirty)&&canPull())pull()},3
 function warn(){status()}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function cls(f){return {'Spotify':'psp','Deezer':'pdz','YouTube Music':'pyt','Apple Music':'pam'}[f]||''}
+function cls(f){return {'Spotify':'psp','Deezer':'pdz','YouTube Music':'pyt','Apple Music':'pam','Amazon Music':'paz'}[f]||''}
 function nt(d){return typeof d.nt==='number'?d.nt+(d.nt>1?' titres':' titre'):''}
 document.addEventListener('error',function(e){var t=e.target;if(!t||t.tagName!=='IMG'||!t.classList.contains('cv'))return;if(t.parentNode&&t.parentNode.classList&&t.parentNode.classList.contains('hf')){var dv=document.createElement('div');dv.className='nop';dv.textContent=t.getAttribute('data-t')||'';t.replaceWith(dv)}else t.remove()},true);
 function render(){
@@ -843,7 +844,7 @@ function rint(n){var lim=4294967296-(4294967296%n),a=new Uint32Array(1);if(!wind
 /* ---- Liens de playlists : nom et pochette retrouvés sans compte ni clé ---- */
 var pim='',pdz='',pgen=0;
 function findUrl(t){var m=String(t||'').match(/https?:\/\/[^\s"'<>«»]+/);return m?m[0].replace(/[).,;!?]+$/,''):''}
-function platOf(u){return /spotify\.(com|link)/i.test(u)?'Spotify':/deezer\.(com|page\.link)|link\.deezer\.com|dzr\.page\.link/i.test(u)?'Deezer':/youtube\.com|youtu\.be/i.test(u)?'YouTube Music':/music\.apple\.com/i.test(u)?'Apple Music':'Autre'}
+function platOf(u){return /spotify\.(com|link)/i.test(u)?'Spotify':/deezer\.(com|page\.link)|link\.deezer\.com|dzr\.page\.link/i.test(u)?'Deezer':/youtube\.com|youtu\.be/i.test(u)?'YouTube Music':/music\.apple\.com/i.test(u)?'Apple Music':AMZ.test(u)?'Amazon Music':'Autre'}
 function jsonp(url,ms){return new Promise(function(ok,ko){var cb='mpcb'+Date.now()+Math.floor(Math.random()*1e6),sc=document.createElement('script'),t=setTimeout(function(){done();ko(new Error('délai dépassé'))},ms||9000);
   function done(){clearTimeout(t);try{delete window[cb]}catch(e){window[cb]=undefined}sc.remove()}
   window[cb]=function(j){done();ok(j)};sc.onerror=function(){done();ko(new Error('connexion'))};sc.src=url+(url.indexOf('?')>-1?'&':'?')+'callback='+cb;document.head.appendChild(sc)})}
@@ -852,8 +853,9 @@ function edShow(){$('edf').hidden=false}
 function guessName(txt){
   txt=String(txt||'').replace(/\s+/g,' ').trim();if(!txt)return '';
   var m=txt.match(/[«“"]\s*([^»”"]{2,120}?)\s*[»”"]/);if(m)return m[1].trim();
-  var t=txt.replace(/^(écoute|ecoute|découvre|decouvre|listen to|check out)\s+/i,'').replace(/\s*(sur|on)\s+(deezer|spotify|youtube( music)?|apple music)\b.*$/i,'').replace(/^(la |ma )?playlist\s*/i,'').trim();
-  return t.length>=2&&t.length<=120?t:'';
+  m=txt.match(/\b(?:sur|on) (?:deezer|spotify|youtube(?: music)?|apple music|amazon music)\s*:\s*(.{2,120})$/i);if(m)return m[1].trim();
+  var t=txt.replace(/^(écoutez|écoute|ecoute|découvrez|découvre|decouvre|listen to|check out)\s+/i,'').replace(/\s*(sur|on)\s+(deezer|spotify|youtube( music)?|apple music|amazon music)\b.*$/i,'').replace(/^(la |ma )?playlist\s*/i,'').trim();
+  return t.length>=2&&t.length<=120&&!/^(cette playlist|this playlist|(deezer|spotify|youtube( music)?|apple music|amazon music))[\s.:!]*$/i.test(t)?t:'';
 }
 function meta(u){
   var p=platOf(u);
@@ -879,20 +881,20 @@ function preview(){
 }
 $('f-u').oninput=function(){clearTimeout(tmr);tmr=setTimeout(preview,450)};
 /* ---- Partage depuis Spotify, Deezer… vers My Playlists (Android) ---- */
-function addShared(txt){
+function addShared(txt,ttl){
   var u=findUrl(txt);if(!u){toast('Aucun lien de playlist dans ce partage.');return}
   var dup=discsAll().filter(function(d){return d.url===u})[0];if(dup){toast('Déjà dans tes playlists : '+dup.t);if(location.hash)location.hash='';hfilm(dup.id);return}
-  var p=platOf(u),guess=guessName(txt.replace(u,''));toast('Ajout de la playlist…');
+  var p=platOf(u),guess=guessName(txt.split(u).join(' '))||guessName(String(ttl||'').split(u).join(' '));if(p==='Autre'&&/amazon music/i.test(txt+' '+(ttl||'')))p='Amazon Music';toast('Ajout de la playlist…');
   meta(u).catch(function(){return null}).then(function(m){
     var d=clean([{id:uid(),t:(m&&m.t)||guess||'?',f:p,url:u,im:m&&m.im,a:(m&&m.a)||'',nt:m&&m.nt,dz:m&&m.dz,g:[],s:'a',n:'',fo:null,dt:Date.now(),u:Date.now()}])[0];
     if((m&&m.t)||guess){items.push(d);save();render();if(location.hash)location.hash='';hfilm(d.id);toast('Playlist ajoutée : '+d.t)}
     else{d.t='';if(location.hash!=='#liste')location.hash='#liste';open(null,d);$('f-u').value=u}
   });
 }
-(function(){var q;try{q=new URLSearchParams(location.search)}catch(e){return}if(!q.has('share'))return;
-  var txt=[q.get('url'),q.get('text'),q.get('title')].filter(Boolean).join(' ');
+(function(){var q;try{q=new URLSearchParams(location.search)}catch(e){return}if(!['share','url','text','title'].some(function(k){return q.has(k)}))return;
+  var ttl=q.get('title')||'',txt=[q.get('url'),q.get('text')].filter(Boolean).join(' ');if(!findUrl(txt)&&findUrl(ttl))txt+=' '+ttl;
   try{history.replaceState(null,'',location.pathname)}catch(e){}
-  setTimeout(function(){addShared(txt)},300);
+  setTimeout(function(){addShared(txt,ttl)},300);
 })();
 /* ---- Import de toutes les playlists d'un profil Deezer public ---- */
 try{$('dzid').value=localStorage.getItem('mypl-dzid')||''}catch(e){}
@@ -1267,7 +1269,7 @@ var hfT=0;function homeFitSoon(){cancelAnimationFrame(hfT);hfT=requestAnimationF
 window.addEventListener('resize',homeFitSoon);window.addEventListener('orientationchange',homeFitSoon);window.addEventListener('load',homeFitSoon);
 homeFitSoon();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
-var APPV=10;$('ver').textContent='Version '+APPV;$('wver').textContent='v'+APPV;
+var APPV=11;$('ver').textContent='Version '+APPV;$('wver').textContent='v'+APPV;
 warn();render();pull();route();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))(function(){
   var had=!!navigator.serviceWorker.controller,done=false;
