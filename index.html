@@ -448,7 +448,7 @@ li .po.pph{width:76px;height:76px;border-radius:12px;display:flex;align-items:ce
     <p id="wrinfo"></p>
     <div class="wrna"><button type="button" id="wrreset">Nom d’origine</button><button type="button" id="wrcancel">Annuler</button><button type="button" id="wrok" class="pri">Valider</button></div>
   </div></div>
-  <p class="wfoot">My Playlists by Le Gil · <a href="confidentialite.html">Confidentialité</a></p>
+  <p class="wfoot">My Playlists by Le Gil · <span id="wver"></span> · <a href="confidentialite.html">Confidentialité</a></p>
 </section>
 <main id="app" style="display:none">
   <div id="hd">
@@ -1063,7 +1063,8 @@ function wtree(){
   function leafs(list,key){return word(list.map(lf),key)}
   function cats(field,gk,ic){var m={};ds.forEach(function(d){var v=d[field];(Array.isArray(v)?v:[v]).forEach(function(x){x=String(x||'').trim();if(!x)return;var k=x.toLowerCase();(m[k]=m[k]||{val:x,ds:[]}).ds.push(d)})});
     return word(Object.keys(m).map(function(k){var e=m[k];return {n:field==='f'?(pa[e.val]||e.val):e.val,val:e.val,ck:field,pg:gk,oid:e.val,ic:ic,c:leafs(e.ds,gk+'/'+e.val)}}).sort(wbyN),gk)}
-  function grp(gk,c){if(!c.length)return;var g=WG.filter(function(x){return x[0]===gk})[0];R.push({n:wglabel(gk),gk:gk,def:g[1],ic:g[2],oid:gk,c:c})}
+  function grp(gk,c){var g=WG.filter(function(x){return x[0]===gk})[0];R.push({n:wglabel(gk),gk:gk,def:g[1],ic:g[2],oid:gk,c:c})}
+  if(!ds.length)return word(R,'root');
   grp('all',leafs(ds,'all'));
   grp('fav',leafs(ds.filter(function(d){return d.s==='v'}),'fav'));
   grp('todo',leafs(ds.filter(function(d){return d.td}),'todo'));
@@ -1179,7 +1180,7 @@ function wstep(s){if(!W.L[W.d]||!W.L[W.d].length)return;W.t[W.d]=Math.round(W.t[
 function wanim(from,to,ms,fin){var s0=performance.now();function g(n){var k=Math.min(1,(n-s0)/ms);W.grow=from+(to-from)*k;wdraw();if(k<1)requestAnimationFrame(g);else if(fin)fin()}requestAnimationFrame(g)}
 function wsay(m){W.msg=m;clearTimeout(W.msgT);W.msgT=setTimeout(function(){W.msg='';wdraw()},900);wdraw()}
 function wflash(c){var k=$('wkc');k.setAttribute('fill',c);setTimeout(function(){k.setAttribute('fill','#1a1f55')},180)}
-function wpress(){var nd=wnode(W.d);if(!nd)return;wbuzz(15);wflash('#3b6df0');
+function wpress(){var nd=wnode(W.d);if(!nd)return;if(nd.c&&!nd.c.length){wsay('Aucune playlist ici pour l’instant');return}wbuzz(15);wflash('#3b6df0');
   if(!nd.c){var d=nd.d;if(d.url){window.open(d.url,'_blank','noopener');toast('Ouverture dans '+(d.f==='Autre'?'la plateforme':d.f)+'…')}else open(d.id);return}
   W.t[W.d]=W.p[W.d]=Math.round(W.t[W.d]);W.d++;W.L[W.d]=nd.c;W.p[W.d]=W.t[W.d]=0;W.grow=0;wanim(0,1,320)}
 function wback(){if(W.d===0){wsay('Tu es déjà au premier niveau');return}wbuzz([10,40,10]);wflash('#7F77DD');wanim(1,0,260,function(){W.d--;W.L.length=W.d+1;W.grow=1;wdraw()})}
@@ -1243,7 +1244,7 @@ var hfT=0;function homeFitSoon(){cancelAnimationFrame(hfT);hfT=requestAnimationF
 window.addEventListener('resize',homeFitSoon);window.addEventListener('orientationchange',homeFitSoon);window.addEventListener('load',homeFitSoon);
 homeFitSoon();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
-$('ver').textContent='Version 1';
+var APPV=8;$('ver').textContent='Version '+APPV;$('wver').textContent='v'+APPV;
 warn();render();pull();route();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))(function(){
   var had=!!navigator.serviceWorker.controller,done=false;
