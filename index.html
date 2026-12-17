@@ -448,7 +448,7 @@ li .po.pph{width:76px;height:76px;border-radius:12px;display:flex;align-items:ce
     <p id="wrinfo"></p>
     <div class="wrna"><button type="button" id="wrreset">Nom d’origine</button><button type="button" id="wrcancel">Annuler</button><button type="button" id="wrok" class="pri">Valider</button></div>
   </div></div>
-  <p class="wfoot">My Playlists by Le Gil · <span id="wver"></span> · <a href="confidentialite.html">Confidentialité</a></p>
+  <p class="wfoot">My Playlists by Le Gil · <a href="confidentialite.html">Confidentialité</a></p>
 </section>
 <main id="app" style="display:none">
   <div id="hd">
@@ -1243,7 +1243,7 @@ var hfT=0;function homeFitSoon(){cancelAnimationFrame(hfT);hfT=requestAnimationF
 window.addEventListener('resize',homeFitSoon);window.addEventListener('orientationchange',homeFitSoon);window.addEventListener('load',homeFitSoon);
 homeFitSoon();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
-var APPV=7;$('ver').textContent='Version '+APPV;$('wver').textContent='v'+APPV;
+$('ver').textContent='Version 1';
 warn();render();pull();route();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))(function(){
   var had=!!navigator.serviceWorker.controller,done=false;
