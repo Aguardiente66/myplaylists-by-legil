@@ -542,7 +542,7 @@ items=items.filter(function(x){return !(x.del&&Date.now()-(x.u||0)>90*86400000)}
 var BK='mypl-last-export';
 // Identifiant d'application Google (public, non secret). Vide = synchronisation Google masquée.
 var GCLIENT='942122623739-8furl2jomo2rd25u7h0reqqgk6caoq9u.apps.googleusercontent.com',GS='https://www.googleapis.com/auth/drive.appdata',GFLAG='mypl-google',GNAME='my-playlists.json';
-var HK='mypl-google-hint',gOn=false,gTok=null,gExp=0,gLoad=null,needLogin=false,busy=false,again=false,lastOk=null,lastErr='';
+var HK='mypl-google-hint',gOn=false,gTok=null,gExp=0,gLoad=null,needLogin=false,busy=false,again=false,lastOk=null,lastErr='',gen=0;
 try{gOn=!!GCLIENT&&localStorage.getItem(GFLAG)==='1'}catch(e){}
 function setDirty(v){dirty=v;try{if(v)localStorage.setItem(DK,'1');else localStorage.removeItem(DK)}catch(e){}}
 function lastExport(){try{var t=parseInt(localStorage.getItem(BK)||'',10);return isNaN(t)?null:t}catch(e){return null}}
@@ -639,14 +639,14 @@ function gWrite(list,id){
 function grun(tries){
   var rid=null,rver=null;
   return gHint().then(function(){return gFind()}).then(function(f){rid=f&&f.id;rver=f&&String(f.version);return rid?gRead(rid):[]}).then(function(raw){
-    var a=clean(raw),first=!synced;synced=true;lastOk=new Date();needLogin=false;
+    var a=clean(raw),first=!synced,g0=gen;synced=true;lastOk=new Date();needLogin=false;
     var send=dirty||(first&&!a.length&&items.length>0);
     items=send?merge(items,a):a;
     try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}
     if(!send){lastErr='';status();render();return}
     return (rid?gVersion(rid):Promise.resolve(null)).then(function(v){
       if(rid&&v!==rver){if(tries<=0)gFail('conflit persistant, nouvel essai plus tard');return grun(tries-1)}
-      return gWrite(items,rid).then(function(){lastErr='';setDirty(false);lastOk=new Date();status();render()});
+      return gWrite(items,rid).then(function(){lastErr='';if(gen===g0)setDirty(false);lastOk=new Date();status();render()});
     });
   });
 }
@@ -664,7 +664,7 @@ function pull(){
 function push(){pull()}
 function save(){
   try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){ok=false}
-  setDirty(true);if(gOn)push();else status();
+  gen++;setDirty(true);if(gOn)push();else status();
 }
 function gConnect(){
   $('stmsg').textContent='Connexion à Google…';
@@ -676,14 +676,14 @@ function gConnect(){
   });
 }
 function gDisconnect(){
-  var t=gTok;gOn=false;needLogin=false;gTok=null;synced=false;
+  // L'autorisation Google est commune aux applis by Le Gil : on ne la retire pas, sinon les autres seraient déconnectées.
+  gOn=false;needLogin=false;gTok=null;synced=false;
   try{localStorage.removeItem(GFLAG);localStorage.removeItem(HK)}catch(e){}
-  try{if(t&&window.google&&google.accounts&&google.accounts.oauth2)google.accounts.oauth2.revoke(t,function(){})}catch(e){}
   status();$('stmsg').textContent='Déconnecté de Google. Tes playlists restent dans cet appareil et dans ton Drive. '+$('stmsg').textContent;
 }
 $('gbtn').onclick=function(){if(gOn&&!needLogin)gDisconnect();else gConnect()};
 function canPull(){return !document.hidden&&!$('ed').classList.contains('on')}
-document.addEventListener('visibilitychange',function(){if(gOn&&canPull())pull()});
+document.addEventListener('visibilitychange',function(){if(!gOn)return;if(document.hidden){if(dirty&&!needLogin)pull()}else if(canPull())pull()});
 window.addEventListener('online',function(){if(gOn&&canPull())pull()});
 document.addEventListener('pointerup',function(){if(gOn&&needLogin&&!busy)pull()},true);
 setInterval(function(){if(gOn&&!needLogin&&(!synced||dirty)&&canPull())pull()},30000);
@@ -1158,7 +1158,7 @@ var hfT=0;function homeFitSoon(){cancelAnimationFrame(hfT);hfT=requestAnimationF
 window.addEventListener('resize',homeFitSoon);window.addEventListener('orientationchange',homeFitSoon);window.addEventListener('load',homeFitSoon);
 homeFitSoon();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
-$('ver').textContent='Version 1';
+$('ver').textContent='Version 6';
 warn();render();pull();route();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))(function(){
   var had=!!navigator.serviceWorker.controller,done=false;
