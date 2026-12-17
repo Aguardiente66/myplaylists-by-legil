@@ -4,10 +4,11 @@ Toutes tes playlists (Spotify, Deezer, YouTube…) rangées à ta façon : appli
 
 ## Versions
 
-Le numéro est le même partout : en bas de l’accueil (« v9 »), dans les réglages (« Version 9 ») et dans `sw.js` (`mypl-v9`). Il augmente de 1 à chaque mise en ligne.
+Le numéro est le même partout : en bas de l’accueil (« v10 »), dans les réglages (« Version 10 ») et dans `sw.js` (`mypl-v10`). Il augmente de 1 à chaque mise en ligne.
 
 | Version | Date | Changements |
 |---|---|---|
+| 10 | 17/12/2026 | Cœur en bas à droite de l’aperçu d’une playlist (contour = non, rouge = coup de cœur) ; le ♥ après le nom disparaît ; zone bleue de sélection fixe, les cases défilent dessous. |
 | 9 | 17/12/2026 | Fiche d’une playlist : flèche de retour en haut à droite ; boutons « ♥ Mes coups de cœur » et « À découvrir » sous le lien (pâles si non sélectionnés). |
 | 8 | 17/12/2026 | Les 7 sections du premier arc sont toujours affichées, même vides (« 0 playlist ») ; une poussée vers le haut sur une section vide ne fait rien. |
 | 7 | 17/12/2026 | Numéro de version affiché en bas de l’accueil et dans les réglages ; historique des versions dans ce README. |
