@@ -877,8 +877,12 @@ function jsonp(url,ms){return new Promise(function(ok,ko){var cb='mpcb'+Date.now
   window[cb]=function(j){done();ok(j)};sc.onerror=function(){done();ko(new Error('connexion'))};sc.src=url+(url.indexOf('?')>-1?'&':'?')+'callback='+cb;document.head.appendChild(sc)})}
 function edShow(){$('edf').hidden=false}
 /* nom deviné dans le texte qui accompagne un partage (utile pour les liens courts de Deezer) */
+/* Phrase de partage du type « Voir la playlist Pop Culture dans Amazon Music » : ne garder que le nom (v17) */
+var SHRE=/^(?:voir|voici|[ée]coute[sz]?|d[ée]couvre[sz]?|listen to|check out|view|see)\s+(?:la |ma |cette |this |the |my )?playlist\s+(.{2,120}?)\s+(?:dans|sur|in|on)\s+(?:amazon music|spotify|deezer|youtube music|youtube|apple music)\b[\s.!:]*$/i;
+function shareName(t){var m=String(t||'').replace(/\s+/g,' ').trim().match(SHRE);return m?m[1].replace(/^[«“"']\s*|\s*[»”"']$/g,'').trim():''}
 function guessName(txt){
   txt=String(txt||'').replace(/\s+/g,' ').trim();if(!txt)return '';
+  var sn=shareName(txt);if(sn)return sn;
   var m=txt.match(/[«“"]\s*([^»”"]{2,120}?)\s*[»”"]/);if(m)return m[1].trim();
   m=txt.match(/\b(?:sur|on) (?:deezer|spotify|youtube(?: music)?|apple music|amazon music)\s*:\s*(.{2,120})$/i);if(m)return m[1].trim();
   var t=txt.replace(/^(écoutez|écoute|ecoute|découvrez|découvre|decouvre|listen to|check out)\s+/i,'').replace(/\s*(sur|on)\s+(deezer|spotify|youtube( music)?|apple music|amazon music)\b.*$/i,'').replace(/^(la |ma )?playlist\s*/i,'').trim();
@@ -1384,7 +1388,8 @@ var hfT=0;function homeFitSoon(){cancelAnimationFrame(hfT);hfT=requestAnimationF
 window.addEventListener('resize',homeFitSoon);window.addEventListener('orientationchange',homeFitSoon);window.addEventListener('load',homeFitSoon);
 homeFitSoon();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
-var APPV=16;$('ver').textContent='Version '+APPV;$('wver').textContent='v'+APPV;
+(function(){var n=0,now=Date.now();items.forEach(function(x){if(x.k||x.del)return;var sn=shareName(x.t);if(sn&&sn!==x.t){x.t=sn.slice(0,200);x.u=now;n++}});if(n)save()})(); /* titres de partage déjà enregistrés (v17) */
+var APPV=17;$('ver').textContent='Version '+APPV;$('wver').textContent='v'+APPV;
 warn();render();pull();route();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))(function(){
   var had=!!navigator.serviceWorker.controller,done=false;
