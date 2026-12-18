@@ -400,6 +400,8 @@ li .po.pph{width:76px;height:76px;border-radius:12px;display:flex;align-items:ce
 #home .wm.g1 .wt{font-size:1.3rem;padding:14px}#home .wm.g2 .wt{font-size:.9rem}
 #home .wt.we{background:#141a4d}
 #home .wt span{overflow-wrap:anywhere}
+#home .wt .wcap{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:30px 10px 9px;background:linear-gradient(transparent,rgba(4,5,25,.82));color:#fff;font-family:inherit;font-weight:700;font-size:.92rem;line-height:1.2;text-align:center;overflow-wrap:anywhere;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+#home .wm.g1 .wcap{font-size:1.65rem;padding:56px 56px 18px}#home .wm.g2 .wcap{font-size:1.02rem}
 #home .wt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #home .wib.on{color:#8fb0ff}
 #home #wtd.on svg path{fill:currentColor}
@@ -1129,7 +1131,7 @@ function wleaves(nd,out,seen){out=out||[];seen=seen||{};(nd.c||[]).forEach(funct
 function wmosaic(cov,lv){
   var n=lv.length,cls=n<=1?'g1':n===2?'g2':'g4',h='<div class="wm '+cls+'">';
   lv.slice(0,4).forEach(function(dd,i){h+='<div class="wt" style="animation-delay:'+(i*70)+'ms;background-color:'+WCOL[whash(dd.t)%WCOL.length]+'">'+
-    '<img alt="" draggable="false" referrerpolicy="no-referrer" src="'+esc(dd.im||wphoto(dd))+'" data-t="'+esc(dd.t)+'"'+(dd.im?' data-ph="'+wphoto(dd)+'"':'')+'>'+'</div>'});
+    '<img alt="" draggable="false" referrerpolicy="no-referrer" src="'+esc(dd.im||wphoto(dd))+'" data-t="'+esc(dd.t)+'"'+(dd.im?' data-ph="'+wphoto(dd)+'"':'')+'><span class="wcap">'+esc(dd.t)+'</span>'+'</div>'});
   if(n===3)h+='<div class="wt we"></div>';h+='</div>';
   cov.style.backgroundColor='#06082a';cov.innerHTML=h;
   [].forEach.call(cov.querySelectorAll('img'),function(im){im.onerror=function(){var ph=im.getAttribute('data-ph');if(ph){im.removeAttribute('data-ph');im.src=ph;return}var sp=document.createElement('span');sp.textContent=im.getAttribute('data-t')||'';im.parentNode.replaceChild(sp,im)}});
@@ -1156,11 +1158,11 @@ function wdraw(){
   if(!nd){wheart(null);$('wwin').innerHTML='';$('wnm').textContent='Bienvenue';$('wed').hidden=$('wtd').hidden=true;$('wsub').textContent='Ajoute ta première playlist avec le bouton +';
     cov.style.backgroundColor='#141a4d';cov.innerHTML=wico('note');halo.style.backgroundColor='#3b6df0';$('wcrumb').textContent='';$('whint').textContent='';return}
   var leaf=!nd.c,col=WCOL[whash(nd.n)%WCOL.length];
-  $('wnm').textContent=nd.n;wheart(leaf?nd.d:null);$('wed').hidden=!leaf;$('wtd').hidden=!leaf;
+  $('wnm').textContent=leaf?'':nd.n;wheart(leaf?nd.d:null);$('wed').hidden=!leaf;$('wtd').hidden=!leaf;
   if(leaf){var tdOn=!!nd.d.td,tdl=wglabel('todo');$('wtd').classList.toggle('on',tdOn);$('wtd').setAttribute('aria-pressed',tdOn?'true':'false');$('wtd').setAttribute('aria-label',(tdOn?'Retirer de « ':'Ajouter à « ')+tdl+' »');$('wtd').title=tdl}
   if(leaf){var dd=nd.d;
     if(cov.getAttribute('data-k')!=='p'+dd.id){cov.setAttribute('data-k','p'+dd.id);wmosaic(cov,[dd])}
-    var pal=(wcfg()&&wcfg().pa)||{};$('wsub').textContent=[pal[dd.f]||dd.f,nt(dd)].filter(Boolean).join(' · ')+(dd.url?' · pousse vers le haut pour écouter':'');halo.style.backgroundColor=col}
+    $('wsub').textContent='';halo.style.backgroundColor=col}
   else{var lv=wleaves(nd),key='g'+d+'|'+nd.n+'|'+lv.length;if(cov.getAttribute('data-k')!==key){cov.setAttribute('data-k',key);wmosaic(cov,lv)}
     $('wsub').textContent=lv.length+(lv.length>1?' playlists':' playlist');halo.style.backgroundColor=lv.length?WCOL[whash(lv[0].t)%WCOL.length]:'#3b6df0'}
   var path=[];for(var j=0;j<d;j++)path.push(wnode(j).n);$('wcrumb').textContent=path.length?path.join(' › ')+' ›':'';
@@ -1280,7 +1282,7 @@ var hfT=0;function homeFitSoon(){cancelAnimationFrame(hfT);hfT=requestAnimationF
 window.addEventListener('resize',homeFitSoon);window.addEventListener('orientationchange',homeFitSoon);window.addEventListener('load',homeFitSoon);
 homeFitSoon();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
-var APPV=13;$('ver').textContent='Version '+APPV;$('wver').textContent='v'+APPV;
+var APPV=14;$('ver').textContent='Version '+APPV;$('wver').textContent='v'+APPV;
 warn();render();pull();route();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))(function(){
   var had=!!navigator.serviceWorker.controller,done=false;

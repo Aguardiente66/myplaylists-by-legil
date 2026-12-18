@@ -4,10 +4,11 @@ Toutes tes playlists (Spotify, Deezer, YouTube…) rangées à ta façon : appli
 
 ## Versions
 
-Le numéro est le même partout : en bas de l’accueil (« v13 »), dans les réglages (« Version 13 ») et dans `sw.js` (`mypl-v13`). Il augmente de 1 à chaque mise en ligne.
+Le numéro est le même partout : en bas de l’accueil (« v14 »), dans les réglages (« Version 14 ») et dans `sw.js` (`mypl-v14`). Il augmente de 1 à chaque mise en ligne.
 
 | Version | Date | Changements |
 |---|---|---|
+| 14 | 18/12/2026 | Accueil : le titre de la playlist est écrit sur sa photo (centré en bas, aussi sur chaque vignette de la mosaïque) ; plus de texte sous la photo d’une playlist. |
 | 13 | 18/12/2026 | Playlist sans pochette : une photo libre de droits est choisie d’après les mots du titre (route, mer, nuit, jazz…), ou une photo neutre. Elle s’affiche aussi si une pochette ne se charge pas. Photos dans le dossier `img/`. |
 | 12 | 17/12/2026 | Sur Android, une playlist Amazon Music s’ouvre directement dans l’appli Amazon Music (page web si elle n’est pas installée). |
 | 11 | 17/12/2026 | Partage depuis Android réparé (l’appli ignorait le lien reçu) ; Amazon Music ajouté aux plateformes ; nom mieux nettoyé lors d’un partage. |
