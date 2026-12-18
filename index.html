@@ -490,6 +490,9 @@ li .po.pph{width:76px;height:76px;border-radius:12px;display:flex;align-items:ce
     <p class="m" style="margin:0 0 6px">Ton profil Deezer doit être public. Son numéro est dans l’adresse de ta page de profil sur deezer.com (…/profile/123456789).</p>
     <div class="bar" style="margin-bottom:6px"><input id="dzid" inputmode="numeric" placeholder="Numéro ou lien de ton profil Deezer"></div>
     <button id="dzbtn" class="p" type="button" style="width:100%;margin-bottom:14px">Importer / actualiser mes playlists Deezer</button>
+    <label for="clsbtn">Classement automatique</label>
+    <p class="m" style="margin:0 0 6px">Remplit Ambiances, Styles et Interprètes d’après le titre (et le contenu pour Deezer et YouTube). Seuls les champs vides sont remplis.</p>
+    <button id="clsbtn" type="button" style="width:100%;margin-bottom:14px">Classer mes playlists</button>
     <div id="gsec" hidden>
       <label>Synchronisation entre appareils (facultative)</label>
       <button id="gbtn" class="p" type="button" style="width:100%;margin-bottom:8px">Se connecter avec Google</button>
@@ -837,8 +840,8 @@ function edRecord(){
 $('save').onclick=function(){
   if(!$('f-t').value.trim()){if($('edf').hidden){edShow()}$('scmsg').textContent='Donne un nom à la playlist.';$('f-t').focus();return}
   var d=edRecord();
-  if(cur){items=items.map(function(x){return x.id===cur?d:x})}else{items.push(d)}
-  save();close();render();
+  var nw=!cur;if(cur){items=items.map(function(x){return x.id===cur?d:x})}else{items.push(d)}
+  save();close();render();if(nw)autoTag(d.id);
 };
 $('del').onclick=function(){
   if(!cur)return;
@@ -888,6 +891,49 @@ function preview(){
   });
 }
 $('f-u').oninput=function(){clearTimeout(tmr);tmr=setTimeout(preview,450)};
+/* ---- Classement automatique (v15) : Ambiances, Styles, Interprètes remplis s'ils sont vides ----
+   Sources sans connexion aux comptes : mots du titre (toutes plateformes), contenu public Deezer, contenu public YouTube (clé Google). */
+var YTKEY=''; /* clé Google (YouTube Data API v3), limitée au site ; vide = YouTube classé par le titre seulement */
+var TAGL={route:'Route',mer:'Mer',nuit:'Nuit',pluie:'Pluie',soiree:'Soirée',ete:'Été',noel:'Noël',cafe:'Café',calme:'Calme',sport:'Sport',guitare:'Guitare',piano:'Piano',jazz:'Jazz',rock:'Rock',flamenco:'Flamenco',classique:'Classique'},
+  TAGS={guitare:1,piano:1,jazz:1,rock:1,flamenco:1,classique:1},
+  DZG={'Classical':'Classique','Films/Games':'Musiques de films','Kids':'Enfants','Latin Music':'Musique latine','African Music':'Musique africaine','Asian Music':'Musique asiatique','Brazilian Music':'Musique brésilienne','Indian Music':'Musique indienne','Alternative':'Alternatif'};
+function tagWords(t){var ws=hnorm(t).split(/[^a-z0-9]+/),am=[],st=[];ws.forEach(function(w){var h=function(k){return Object.prototype.hasOwnProperty.call(PHW,k)};if(w&&!h(w)&&/s$/.test(w))w=w.slice(0,-1);if(!w||!h(w))return;var th=PHW[w],l=TAGL[th];if(!l)return;var a=TAGS[th]?st:am;if(a.indexOf(l)<0)a.push(l)});return{am:am,st:st}}
+function pool(list,n,fn){var i=0,out=[];function next(){if(i>=list.length)return Promise.resolve();var k=i++;return fn(list[k]).then(function(r){out[k]=r},function(){out[k]=null}).then(next)}
+  var ws=[];for(var j=0;j<Math.min(n,list.length);j++)ws.push(next());return Promise.all(ws).then(function(){return out})}
+function topK(w,n,min){var tot=0,k=Object.keys(w);k.forEach(function(x){tot+=w[x]});return k.sort(function(a,b){return w[b]-w[a]}).filter(function(x){return tot&&w[x]/tot>=min}).slice(0,n)}
+function dzAlbumGenres(ids){return pool(ids,3,function(id){return jsonp('https://api.deezer.com/album/'+id+'?output=jsonp',8000).then(function(j){return j&&j.genres&&j.genres.data?j.genres.data.map(function(g){return DZG[g.name]||g.name}):[]})})}
+function dzContent(id){return jsonp('https://api.deezer.com/playlist/'+id+'?output=jsonp',9000).then(function(j){
+  if(!j||j.error||!j.tracks)return null;var tr=j.tracks.data||[],ac={},alc={};
+  tr.forEach(function(t){if(t.artist&&t.artist.name)ac[t.artist.name]=(ac[t.artist.name]||0)+1;if(t.album&&t.album.id)alc[t.album.id]=(alc[t.album.id]||0)+1});
+  var al=Object.keys(alc).sort(function(a,b){return alc[b]-alc[a]}).slice(0,25);
+  return dzAlbumGenres(al).then(function(gs){var gw={};gs.forEach(function(g,i){(g||[]).forEach(function(x){gw[x]=(gw[x]||0)+alc[al[i]]})});return{st:topK(gw,2,0.25),ar:topK(ac,3,0)}})})}
+function ytContent(list){if(!YTKEY)return Promise.resolve(null);
+  return fetch('https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId='+encodeURIComponent(list)+'&key='+encodeURIComponent(YTKEY)).then(function(r){return r.ok?r.json():null}).then(function(j){
+    if(!j||!j.items)return null;var ac={};
+    j.items.forEach(function(it){var sn=it.snippet||{},a=String(sn.videoOwnerChannelTitle||'').replace(/\s*-\s*Topic$/i,'').trim();
+      if(!/Topic$/i.test(sn.videoOwnerChannelTitle||'')){var m=String(sn.title||'').match(/^(.{2,60}?)\s+[-–—]\s+/);if(m)a=m[1].trim()}
+      if(a&&a.length<=80)ac[a]=(ac[a]||0)+1});
+    var ar=topK(ac,3,0);
+    return pool(ar,2,function(a){return jsonp('https://api.deezer.com/search?q='+encodeURIComponent('artist:"'+a+'"')+'&limit=4&output=jsonp',8000).then(function(r){var ids={};((r&&r.data)||[]).forEach(function(t){if(t.album)ids[t.album.id]=1});return dzAlbumGenres(Object.keys(ids).slice(0,2))})})
+      .then(function(per){var gw={};(per||[]).forEach(function(gl,i){(gl||[]).forEach(function(g){(g||[]).forEach(function(x){gw[x]=(gw[x]||0)+ac[ar[i]]})})});return{st:topK(gw,2,0.25),ar:ar}})})}
+function addU(a,b){var o=(a||[]).slice();(b||[]).forEach(function(x){if(!o.some(function(y){return y.toLowerCase()===x.toLowerCase()}))o.push(x)});return o}
+function autoTag(id){
+  var d=items.filter(function(x){return x.id===id&&!x.k&&!x.del})[0];if(!d)return Promise.resolve(false);
+  var need=function(x){return !x||!x.length},w=tagWords(d.t);
+  if(!need(d.g)&&!need(d.sy)&&!need(d.ar))return Promise.resolve(false);
+  var src=Promise.resolve(null),dz=d.dz||((d.url||'').match(/deezer\.com\/(?:[a-z]{2}\/)?playlist\/(\d+)/)||[])[1],yl=((d.url||'').match(/[?&]list=([A-Za-z0-9_-]+)/)||[])[1];
+  if(d.f==='Deezer'&&dz)src=dzContent(dz);else if(d.f==='YouTube Music'&&yl)src=ytContent(yl);
+  return src.catch(function(){return null}).then(function(c){
+    var x=items.filter(function(y){return y.id===id&&!y.k&&!y.del})[0];if(!x)return false;var ch=false;
+    if(need(x.g)&&w.am.length){x.g=w.am.slice(0,10);ch=true}
+    var st=addU(w.st,c&&c.st);if(need(x.sy)&&st.length){x.sy=st.slice(0,10);ch=true}
+    if(need(x.ar)&&c&&c.ar&&c.ar.length){x.ar=c.ar.slice(0,10);ch=true}
+    if(ch){x.u=Date.now();save();render()}return ch})}
+var tagBusy=false;
+function autoTagMany(ids){if(tagBusy||!ids.length)return;tagBusy=true;var n=0,i=0;
+  (function step(){if(i>=ids.length){tagBusy=false;$('stmsg').textContent='Classement terminé : '+n+' playlist(s) complétée(s).';return}
+    $('stmsg').textContent='Classement en cours… '+(i+1)+' / '+ids.length;
+    autoTag(ids[i++]).then(function(c){if(c)n++},function(){}).then(function(){setTimeout(step,300)})})()}
 /* ---- Partage depuis Spotify, Deezer… vers My Playlists (Android) ---- */
 function addShared(txt,ttl){
   var u=findUrl(txt);if(!u){toast('Aucun lien de playlist dans ce partage.');return}
@@ -895,7 +941,7 @@ function addShared(txt,ttl){
   var p=platOf(u),guess=guessName(txt.split(u).join(' '))||guessName(String(ttl||'').split(u).join(' '));if(p==='Autre'&&/amazon music/i.test(txt+' '+(ttl||'')))p='Amazon Music';toast('Ajout de la playlist…');
   meta(u).catch(function(){return null}).then(function(m){
     var d=clean([{id:uid(),t:(m&&m.t)||guess||'?',f:p,url:u,im:m&&m.im,a:(m&&m.a)||'',nt:m&&m.nt,dz:m&&m.dz,g:[],s:'a',n:'',fo:null,dt:Date.now(),u:Date.now()}])[0];
-    if((m&&m.t)||guess){items.push(d);save();render();if(location.hash)location.hash='';hfilm(d.id);toast('Playlist ajoutée : '+d.t)}
+    if((m&&m.t)||guess){items.push(d);save();render();if(location.hash)location.hash='';hfilm(d.id);toast('Playlist ajoutée : '+d.t);autoTag(d.id)}
     else{d.t='';if(location.hash!=='#liste')location.hash='#liste';open(null,d);$('f-u').value=u}
   });
 }
@@ -906,6 +952,7 @@ function addShared(txt,ttl){
 })();
 /* ---- Import de toutes les playlists d'un profil Deezer public ---- */
 try{$('dzid').value=localStorage.getItem('mypl-dzid')||''}catch(e){}
+$('clsbtn').onclick=function(){autoTagMany(items.filter(function(x){return !x.k&&!x.del&&(!(x.g&&x.g.length)||!(x.sy&&x.sy.length)||!(x.ar&&x.ar.length))}).map(function(x){return x.id}))};
 $('dzbtn').onclick=function(){
   var v=$('dzid').value.trim(),id=(v.match(/profile\/(\d{1,15})/)||v.match(/^(\d{1,15})$/)||[])[1];
   if(!id){$('stmsg').textContent=/link\.deezer|page\.link/.test(v)?'C’est un lien court : il faut le numéro du profil, visible sur deezer.com dans l’adresse de ta page de profil.':'Numéro de profil Deezer introuvable.';return}
@@ -924,6 +971,7 @@ $('dzbtn').onclick=function(){
     });
     items=clean(items);save();render();
     $('stmsg').textContent=all.length?add+' playlist(s) ajoutée(s), '+upd+' mise(s) à jour.':'Aucune playlist publique sur ce profil.';
+    var pids={};all.forEach(function(p){pids[String(p.id)]=1});setTimeout(function(){autoTagMany(items.filter(function(x){return !x.k&&!x.del&&pids[x.dz]}).map(function(x){return x.id}))},1500);
   }
 };
 $('bc').onclick=function(e){
@@ -1282,7 +1330,7 @@ var hfT=0;function homeFitSoon(){cancelAnimationFrame(hfT);hfT=requestAnimationF
 window.addEventListener('resize',homeFitSoon);window.addEventListener('orientationchange',homeFitSoon);window.addEventListener('load',homeFitSoon);
 homeFitSoon();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
-var APPV=14;$('ver').textContent='Version '+APPV;$('wver').textContent='v'+APPV;
+var APPV=15;$('ver').textContent='Version '+APPV;$('wver').textContent='v'+APPV;
 warn();render();pull();route();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))(function(){
   var had=!!navigator.serviceWorker.controller,done=false;
