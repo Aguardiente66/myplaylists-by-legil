@@ -1202,13 +1202,18 @@ function wtree(){
   grp('plat',cats('f','plat','spk'));
   return word(R,'root');
 }
+/* v18 : position de la molette retenue (par appareil, non synchronisée) pour revenir au même endroit si Android ferme l'appli */
+var WPOSK='mypl-pos-v1',WRS=null;try{WRS=JSON.parse(localStorage.getItem(WPOSK)||'null')}catch(e){}
+function wsavePos(){try{var p=[];for(var k=0;k<=W.d;k++){var n=wnode(k);if(!n)break;p.push(n.oid)}localStorage.setItem(WPOSK,JSON.stringify(p))}catch(e){}}
+document.addEventListener('visibilitychange',function(){if(document.hidden)wsavePos()});window.addEventListener('pagehide',wsavePos);
 function wnode(k){var l=W.L[k];return l&&l.length?l[wmod(Math.round(W.t[k]),l.length)]:null}
 function wbuild(){
   if(W.drag||W.spin||W.down){W.pend=true;return}W.pend=false;
-  var keep=[];for(var k=0;k<=W.d;k++){var n0=wnode(k);keep.push(n0?n0.oid:null)}
-  W.L=[wtree()];
+  var keep=[],rs=WRS;WRS=null;if(rs&&rs.length){keep=rs;W.d=rs.length-1;for(var z=0;z<=W.d;z++)W.t[z]=W.p[z]=0}else for(var k=0;k<=W.d;k++){var n0=wnode(k);keep.push(n0?n0.oid:null)}
+  W.L=[wtree()];if(rs&&!W.L[0].length){WRS=rs;W.d=0;W.t[0]=W.p[0]=0}
   for(var k2=0;k2<=W.d;k2++){var L=W.L[k2];if(!L||!L.length){W.d=Math.max(0,k2-1);break}
     var idx=-1;for(var i=0;i<L.length;i++)if(L[i].oid===keep[k2]){idx=i;break}
+    if(idx<0&&rs){W.d=0;W.t[0]=W.p[0]=0;break}
     if(idx>-1){W.t[k2]=W.p[k2]=idx}else{W.t[k2]=W.p[k2]=Math.min(Math.max(0,Math.round(W.t[k2])),L.length-1)}
     if(k2<W.d){var n=L[wmod(Math.round(W.t[k2]),L.length)];if(!n||!n.c){W.d=k2;break}W.L[k2+1]=n.c}}
   W.L.length=W.d+1;W.t.length=W.d+1;W.p.length=W.d+1;wdraw();
@@ -1389,7 +1394,7 @@ window.addEventListener('resize',homeFitSoon);window.addEventListener('orientati
 homeFitSoon();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
 (function(){var n=0,now=Date.now();items.forEach(function(x){if(x.k||x.del)return;var sn=shareName(x.t);if(sn&&sn!==x.t){x.t=sn.slice(0,200);x.u=now;n++}});if(n)save()})(); /* titres de partage déjà enregistrés (v17) */
-var APPV=17;$('ver').textContent='Version '+APPV;$('wver').textContent='v'+APPV;
+var APPV=18;$('ver').textContent='Version '+APPV;$('wver').textContent='v'+APPV;
 warn();render();pull();route();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))(function(){
   var had=!!navigator.serviceWorker.controller,done=false;
