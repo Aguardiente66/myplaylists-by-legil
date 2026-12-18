@@ -4,10 +4,11 @@ Toutes tes playlists (Spotify, Deezer, YouTube…) rangées à ta façon : appli
 
 ## Versions
 
-Le numéro est le même partout : en bas de l’accueil (« v18 »), dans les réglages (« Version 18 ») et dans `sw.js` (`mypl-v18`). Il augmente de 1 à chaque mise en ligne.
+Le numéro est le même partout : en bas de l’accueil (« v19 »), dans les réglages (« Version 19 ») et dans `sw.js` (`mypl-v19`). Il augmente de 1 à chaque mise en ligne.
 
 | Version | Date | Changements |
 |---|---|---|
+| 19 | 18/12/2026 | Accueil au style clair des autres applis. Molette tactile : toucher une case la choisit, la toucher encore (ou toucher l’aperçu) l’ouvre ; quatre flèches autour du joystick à la place du texte d’aide. Plus de cases répétées : emplacements vides colorés, la molette s’arrête aux bouts. « Plateformes » remplacé par « Ajouter une playlist » (ouvre Spotify, Deezer, YouTube Music, Apple Music ou Amazon Music). Loupe et + du haut retirés : le crayon sous une section ouvre la liste et les réglages. Plus d’écran « Bienvenue ». |
 | 18 | 18/12/2026 | L’accueil retient la section et la playlist affichées : si Android ferme l’appli pendant une écoute, elle se rouvre au même endroit (retenu sur l’appareil, sans limite de temps). |
 | 17 | 18/12/2026 | Partage : le titre ne garde que le nom de la playlist (« Voir la playlist Pop Culture dans Amazon Music » → « Pop Culture ») ; les titres déjà enregistrés de cette forme sont corrigés à l’ouverture. |
 | 16 | 18/12/2026 | Playlist partagée vers l’appli : feuille « La ranger ? » avec les ambiances et styles les plus utilisés (pastilles, « + autre », appui long pour masquer) ; plus de mots reconnus (pop, rap, électro, hits…) ; Interprètes seulement si un artiste fait 90 % des morceaux ou si le titre est du type « This Is… ». |
