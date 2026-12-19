@@ -4,10 +4,11 @@ Toutes tes playlists (Spotify, Deezer, YouTube…) rangées à ta façon : appli
 
 ## Versions
 
-Le numéro est le même partout : en bas de l’accueil (« v24 »), dans les réglages (« Version 24 ») et dans `sw.js` (`mypl-v24`). Il augmente de 1 à chaque mise en ligne.
+Le numéro est le même partout : en bas de l’accueil (« v25 »), dans les réglages (« Version 25 ») et dans `sw.js` (`mypl-v25`). Il augmente de 1 à chaque mise en ligne.
 
 | Version | Date | Changements |
 |---|---|---|
+| 25 | 19/12/2026 | Plus de doublon : une playlist est reconnue par son identifiant (partage ou lien collé). Crayon en bas à droite de toutes les vignettes (sections, ambiances, styles, interprètes, playlists) ; cœur des playlists en bas à gauche ; plus de nom sous l’aperçu. Sections : nom, photo, accès à « Mes playlists et réglages ». Ambiances, styles, interprètes : nom, photo et « Supprimer » (le mot est retiré des playlists). Bouton Supprimer de la fiche en rouge. Fenêtres au-dessus du clavier. |
 | 24 | 19/12/2026 | Titres sur les photos : plus de mot coupé (la taille baisse si besoin). Ambiance : crayon en bas à droite du carré (nom et photo dans une même fenêtre) à la place du bouton photo et du nom sous le carré. Toutes les fenêtres : titre centré dans la police des titres et flèche retour en haut à droite. Après un partage : « Où je dois la ranger ? » avec « Mes coups de cœur » et « À découvrir ». |
 | 23 | 19/12/2026 | Ambiances : l’aperçu montre une photo avec le nom de l’ambiance (choisie d’après le nom, photo neutre sinon). Bouton photo en bas à gauche du carré : choisir une photo du téléphone (recadrée et réduite) ou une photo de l’appli, ou revenir à la photo d’origine. |
 | 22 | 19/12/2026 | Tous les arcs de la molette tournent en boucle, comme le premier : plus de bout ni de case vide, la molette ne bloque jamais (sous-sections, playlists, plateformes). |
