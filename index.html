@@ -916,7 +916,7 @@ function preview(){
 $('f-u').oninput=function(){clearTimeout(tmr);tmr=setTimeout(preview,450)};
 /* ---- Classement automatique (v15) : Ambiances, Styles, Interprètes remplis s'ils sont vides ----
    Sources sans connexion aux comptes : mots du titre (toutes plateformes), contenu public Deezer, contenu public YouTube (clé Google). */
-var YTKEY=''; /* clé Google (YouTube Data API v3), limitée au site ; vide = YouTube classé par le titre seulement */
+var YTKEY='AIzaSyCRzAxi9VDLsLQjFU6_AjwZpz6GSQwv4Xg'; /* clé Google (YouTube Data API v3), limitée au site ; vide = YouTube classé par le titre seulement */
 var TAGL={route:'Route',mer:'Mer',nuit:'Nuit',pluie:'Pluie',soiree:'Soirée',ete:'Été',noel:'Noël',cafe:'Café',calme:'Calme',sport:'Sport',guitare:'Guitare',piano:'Piano',jazz:'Jazz',rock:'Rock',flamenco:'Flamenco',classique:'Classique'},
   TAGS={guitare:1,piano:1,jazz:1,rock:1,flamenco:1,classique:1},
   DZG={'Classical':'Classique','Films/Games':'Musiques de films','Kids':'Enfants','Latin Music':'Musique latine','African Music':'Musique africaine','Asian Music':'Musique asiatique','Brazilian Music':'Musique brésilienne','Indian Music':'Musique indienne','Alternative':'Alternatif'};
@@ -1422,7 +1422,7 @@ window.addEventListener('resize',homeFitSoon);window.addEventListener('orientati
 homeFitSoon();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
 (function(){var n=0,now=Date.now();items.forEach(function(x){if(x.k||x.del)return;var sn=shareName(x.t);if(sn&&sn!==x.t){x.t=sn.slice(0,200);x.u=now;n++}});if(n)save()})(); /* titres de partage déjà enregistrés (v17) */
-var APPV=20;$('ver').textContent='Version '+APPV;$('wver').textContent='v'+APPV;
+var APPV=21;$('ver').textContent='Version '+APPV;$('wver').textContent='v'+APPV;
 warn();render();pull();route();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))(function(){
   var had=!!navigator.serviceWorker.controller,done=false;
