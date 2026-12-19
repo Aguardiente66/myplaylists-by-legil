@@ -8,6 +8,7 @@ Le numéro est le même partout : en bas de l’accueil (« v27 »), dans les r�
 
 | Version | Date | Changements |
 |---|---|---|
+| 28 | 19/12/2026 | Molette : glisser le doigt sur l’arc le fait tourner exactement comme le joystick (rotation continue, plus bas = plus vite, calage sur la case suivante au lâcher) ; la zone violette reste fixe. |
 | 27 | 19/12/2026 | Molette : la case de sélection s’arrête au bord de l’arc (plus de dépassement) ; halo violet le long du bord extérieur de chaque arc affiché. Carré d’aperçu : liseré violet dégradé et halo, comme dans les autres applis. |
 | 26 | 19/12/2026 | Marque-page « À découvrir » retiré sous l’aperçu (le choix se fait au partage et dans la fiche) ; le carré d’aperçu gagne la place libérée. |
 | 25 | 19/12/2026 | Plus de doublon : une playlist est reconnue par son identifiant (partage ou lien collé). Crayon en bas à droite de toutes les vignettes (sections, ambiances, styles, interprètes, playlists) ; cœur des playlists en bas à gauche ; plus de nom sous l’aperçu. Sections : nom, photo, accès à « Mes playlists et réglages ». Ambiances, styles, interprètes : nom, photo et « Supprimer » (le mot est retiré des playlists). Bouton Supprimer de la fiche en rouge. Fenêtres au-dessus du clavier. |
