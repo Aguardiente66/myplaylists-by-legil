@@ -436,6 +436,19 @@ li .po.pph{width:76px;height:76px;border-radius:12px;display:flex;align-items:ce
 #home .rgc.on{background:#3b6df0;border-color:#3b6df0}
 #home .rgc.rgn{border-style:dashed}
 #home .rgi{width:150px;min-height:36px;border-radius:99px;padding:6px 12px;background:#06082a;color:#fff;border:1px solid #8fb0ff;font-size:16px;box-shadow:none;margin:0}
+/* photo d'une ambiance (v23) : texte toujours blanc */
+#home .wpho{position:absolute;left:8px;bottom:8px;z-index:2;width:40px;height:40px;min-width:0;padding:0;margin:0;border:0;border-radius:50%;background:rgba(6,8,42,.55);box-shadow:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;-webkit-tap-highlight-color:transparent}
+#home .wpho:focus-visible{outline:2px solid #8fb0ff}
+#pht{color:#fff;font-weight:700;font-size:1.05rem;margin-bottom:12px}
+#home .phf,#home .phb{display:block;width:100%;box-sizing:border-box;text-align:center;border-radius:20px;padding:10px 14px;margin:0 0 8px;font-size:.92rem;cursor:pointer;color:#fff;box-shadow:none;min-width:0}
+#home .phf{background:#3b6df0;border:1px solid #3b6df0}
+#home .phb{background:transparent;border:1px solid #4a5290}
+#home .phg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:38vh;overflow:auto;margin-bottom:8px}
+#home .phg[hidden]{display:none}
+#home .phg button{padding:0;margin:0;border:0;border-radius:8px;overflow:hidden;aspect-ratio:1/1;min-width:0;width:100%;height:auto;background:#10143d;box-shadow:none;cursor:pointer}
+#home .phg button.on{outline:3px solid #fff;outline-offset:-3px}
+#home .phg img{width:100%;height:100%;object-fit:cover;display:block}
+#home #ph .wrna button{color:#fff}
 #home #rg .wrna{margin-top:16px}#home #rg .wrna button{color:#fff}
 </style>
 </head>
@@ -468,6 +481,13 @@ li .po.pph{width:76px;height:76px;border-radius:12px;display:flex;align-items:ce
     <input id="wri" type="text" maxlength="80" autocomplete="off" enterkeyhint="done" aria-label="Nouveau nom">
     <p id="wrinfo"></p>
     <div class="wrna"><button type="button" id="wrreset">Nom d’origine</button><button type="button" id="wrcancel">Annuler</button><button type="button" id="wrok" class="pri">Valider</button></div>
+  </div></div>
+  <div class="wrn" id="ph" role="dialog" aria-modal="true" aria-labelledby="pht" hidden><div class="wrnb">
+    <div id="pht"></div>
+    <label class="phf" for="phfi">Choisir une photo sur mon téléphone</label><input id="phfi" type="file" accept="image/*" hidden>
+    <button type="button" class="phb" id="phapp">Choisir parmi les photos de l’appli</button>
+    <div class="phg" id="phg" hidden></div>
+    <div class="wrna"><button type="button" id="phrs">Photo d’origine</button><button type="button" id="phx">Fermer</button></div>
   </div></div>
   <div class="wrn" id="rg" role="dialog" aria-modal="true" aria-labelledby="rgt" hidden><div class="wrnb">
     <div id="rgt"></div>
@@ -566,6 +586,9 @@ var $=function(i){return document.getElementById(i)};
 function S(v,n){return typeof v==='string'?v.slice(0,n):''}
 function cleanMap(m,n){var o={};if(m&&typeof m==='object'&&!Array.isArray(m))Object.keys(m).slice(0,300).forEach(function(k){if(k==='__proto__'||k==='constructor'||k==='prototype'||k.length>200)return;if(typeof m[k]==='string'&&m[k].trim())o[k]=m[k].trim().slice(0,n)});return o}
 function cleanOrd(m){var o={};if(m&&typeof m==='object'&&!Array.isArray(m))Object.keys(m).slice(0,600).forEach(function(k){if(k==='__proto__'||k==='constructor'||k==='prototype'||k.length>200||!Array.isArray(m[k]))return;o[k]=m[k].filter(function(v){return typeof v==='string'&&v.length<=200}).slice(0,3000)});return o}
+/* v23 : photos des ambiances (photo de l'appli ou photo du téléphone réduite) */
+var AIRE=/^(img\/[a-z0-9]{2,20}\.jpg|data:image\/jpeg;base64,[A-Za-z0-9+\/=]{100,160000})$/;
+function cleanAi(m){var o={},n=0;if(m&&typeof m==='object'&&!Array.isArray(m))Object.keys(m).forEach(function(k){if(n>=60||k==='__proto__'||k==='constructor'||k==='prototype'||k.length>80)return;if(typeof m[k]==='string'&&AIRE.test(m[k])){o[k]=m[k];n++}});return o}
 function clean(a){
   var o=[],seen={};
   (Array.isArray(a)?a:[]).forEach(function(x){
@@ -573,7 +596,7 @@ function clean(a){
     if(!x||typeof x!=='object'||typeof x.id!=='string'||!IDRE.test(x.id)||seen[x.id]||typeof x.t!=='string'||!x.t.trim())return;
     seen[x.id]=1;var d={id:x.id,t:S(x.t,200)};
     if(x.k==='f'){d.k='f';if(typeof x.par==='string'&&IDRE.test(x.par))d.par=x.par}
-    else if(x.k==='w'){d.k='w';d.o=cleanOrd(x.o);d.gl=cleanMap(x.gl,40);d.pa=cleanMap(x.pa,40);d.hd=cleanMap(x.hd,10)}
+    else if(x.k==='w'){d.k='w';d.o=cleanOrd(x.o);d.gl=cleanMap(x.gl,40);d.pa=cleanMap(x.pa,40);d.hd=cleanMap(x.hd,10);d.ai=cleanAi(x.ai)}
     else{
       d.f=FMT.indexOf(x.f)>-1?x.f:'Autre';d.a=S(x.a,200);d.s=x.s==='v'?'v':'a';d.n=S(x.n,2000);
       d.g=Array.isArray(x.g)?x.g.filter(function(g){return typeof g==='string'}).map(function(g){return g.slice(0,40)}).slice(0,10):[];
@@ -1151,6 +1174,7 @@ function navPop(k){if(skipPop)return;if(history.state&&history.state.k===k){skip
 window.addEventListener('popstate',function(e){
   if(skipPop){skipPop=false;return}
   if(RG&&!(e.state&&e.state.k==='rng'))rgClose(false,true);
+  if(PH&&!(e.state&&e.state.k==='pho'))phClose(true);
   var st=e.state||{},dlg=$('ed').classList.contains('on');
   if((st.k==='dlg'&&!dlg)||(st.k==='film'&&!hid)){history.back();return}
   if(dlg&&st.k!=='dlg'){$('ed').classList.remove('on');cur=null}
@@ -1186,7 +1210,7 @@ function wbyN(a,b){return a.n.localeCompare(b.n,'fr',{sensitivity:'base'})}
 /* Groupes du premier arc : clé interne, nom d'origine, icône */
 var WG=[['all','Playlists','list'],['fav','Mes coups de cœur','fav'],['todo','À découvrir','book'],['amb','Ambiances','mood'],['sty','Styles','pick'],['art','Interprètes','mic'],['add','Ajouter une playlist','plus']];
 function wcfg(){for(var i=0;i<items.length;i++){var x=items[i];if(x.id==='_wheel'&&x.k==='w'&&!x.del)return x}return null}
-function wcfgEdit(fn){var c=wcfg();if(!c){items=items.filter(function(x){return x.id!=='_wheel'});c={id:'_wheel',k:'w',t:'Réglages de la molette',o:{},gl:{},pa:{}};items.push(c)}c.o=c.o||{};c.gl=c.gl||{};c.pa=c.pa||{};c.hd=c.hd||{};fn(c);c.u=Date.now()}
+function wcfgEdit(fn){var c=wcfg();if(!c){items=items.filter(function(x){return x.id!=='_wheel'});c={id:'_wheel',k:'w',t:'Réglages de la molette',o:{},gl:{},pa:{}};items.push(c)}c.o=c.o||{};c.gl=c.gl||{};c.pa=c.pa||{};c.hd=c.hd||{};c.ai=c.ai||{};fn(c);c.u=Date.now()}
 function wglabel(gk){var c=wcfg(),g=WG.filter(function(x){return x[0]===gk})[0];return (c&&c.gl&&c.gl[gk])||(g?g[1]:gk)}
 function word(arr,key){var c=wcfg(),o=c&&c.o&&c.o[key],r=arr;if(o&&o.length)r=arr.slice().sort(function(a,b){var ia=o.indexOf(a.oid),ib=o.indexOf(b.oid);return (ia<0?1e9:ia)-(ib<0?1e9:ib)});r.key=key;return r}
 /* v19 : la case « Ajouter une playlist » ouvre les plateformes ; on y choisit une playlist puis Partager → My Playlists */
@@ -1291,7 +1315,7 @@ function wdraw(){
   if(leaf){var dd=nd.d;
     if(cov.getAttribute('data-k')!=='p'+dd.id){cov.setAttribute('data-k','p'+dd.id);wmosaic(cov,[dd])}
     $('wsub').textContent='';halo.style.backgroundColor=col}
-  else{var lv=wleaves(nd),key='g'+d+'|'+nd.n+'|'+lv.length;if(cov.getAttribute('data-k')!==key){cov.setAttribute('data-k',key);wmosaic(cov,lv)}
+  else{var lv=wleaves(nd),am=nd.ck==='g'&&nd.pg==='amb',ai=am?wamb(nd):'',key='g'+d+'|'+nd.n+'|'+lv.length+(am?'|'+ai.length+ai.slice(-24):'');if(cov.getAttribute('data-k')!==key){cov.setAttribute('data-k',key);if(am)wambCov(cov,nd,ai);else wmosaic(cov,lv)}
     $('wsub').textContent=lv.length+(lv.length>1?' playlists':' playlist');halo.style.backgroundColor=lv.length?WCOL[whash(lv[0].t)%WCOL.length]:'#8141ed'}
 }
 function wloop(now){
@@ -1330,6 +1354,7 @@ function wrapply(reset){if(!WR)return;var it=WR.it,k=wkind(it),v=$('wri').value.
       d[it.ck].forEach(function(x){var y=String(x).trim().toLowerCase()===low?nv:x;if(y!==x)ch=true;if(out.some(function(z){return z.toLowerCase()===y.toLowerCase()}))ch=true;else out.push(y)});
       if(ch){d[it.ck]=out;d.u=now}});
     var c=wcfg();if(c&&c.o){wcfgEdit(function(c2){var pk=it.pg,ok=pk+'/'+it.val,nk=pk+'/'+nv;if(c2.o[ok]&&!c2.o[nk])c2.o[nk]=c2.o[ok];if(ok!==nk)delete c2.o[ok];if(c2.o[pk]){var seen={};c2.o[pk]=c2.o[pk].map(function(x){return x===it.val?nv:x}).filter(function(x){if(seen[x])return false;seen[x]=1;return true})}})}
+    if(it.ck==='g'){var ol=it.val.toLowerCase(),nl=nv.toLowerCase();if(ol!==nl&&wcfg()&&wcfg().ai&&wcfg().ai[ol])wcfgEdit(function(c3){if(!c3.ai[nl])c3.ai[nl]=c3.ai[ol];delete c3.ai[ol]})}
     it.oid=nv}
   wrclose();save();render();wsay(reset?'Nom d’origine rétabli':'Renommé')}
 
@@ -1405,6 +1430,32 @@ $('wri').addEventListener('input',function(){if(WR)wrinfo()});
 $('wri').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();wrapply(false)}else if(e.key==='Escape'){e.preventDefault();wrclose()}});
 $('wrok').onclick=function(){wrapply(false)};$('wrcancel').onclick=wrclose;$('wrreset').onclick=function(){wrapply(true)};
 $('wrn').addEventListener('click',function(e){if(e.target===$('wrn'))wrclose()});
+/* v23 : photo d'une ambiance (choisie par l'appli d'après le nom, remplaçable) */
+function wamb(nd){var c=wcfg(),v=c&&c.ai&&c.ai[String(nd.val).toLowerCase()];return v||wphoto({t:nd.val,id:'amb:'+String(nd.val).toLowerCase()})}
+function wambCov(cov,nd,src){cov.style.backgroundColor='#fff';
+  cov.innerHTML='<div class="wm g1"><div class="wt" style="background-color:'+WCOL[whash(nd.n)%WCOL.length]+'"><img alt="" draggable="false" src="'+esc(src)+'"><span class="wcap">'+esc(nd.n)+'</span></div></div>'+
+    '<button type="button" class="wpho" aria-label="Changer la photo de « '+esc(nd.n)+' »" title="Changer la photo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg></button>';
+  var im=cov.querySelector('img');im.onerror=function(){im.remove()};
+  cov.querySelector('.wpho').onclick=function(e){e.stopPropagation();phOpen(nd)}}
+var PH=null,PHA=[];Object.keys(PHL).forEach(function(k){PHL[k].forEach(function(f){PHA.push('img/'+f+'.jpg')})});
+function phOpen(nd){if(!nd||nd.ck!=='g')return;PH={k:String(nd.val).toLowerCase(),n:nd.n};$('pht').textContent='Photo de « '+nd.n+' »';$('phg').hidden=true;$('phg').innerHTML='';
+  var c=wcfg();$('phrs').hidden=!(c&&c.ai&&c.ai[PH.k]);$('ph').hidden=false;navPush('pho');setTimeout(function(){try{$('phx').focus({preventScroll:true})}catch(e){}},60)}
+function phClose(fromPop){if(!PH)return;PH=null;$('ph').hidden=true;$('phg').innerHTML='';if(!fromPop)navPop('pho');try{$('wsv').focus({preventScroll:true})}catch(e){}}
+function phSet(v){if(!PH)return;var k=PH.k;wcfgEdit(function(c){if(v)c.ai[k]=v;else delete c.ai[k]});save();phClose();$('wcov').removeAttribute('data-k');wbuild();wsay(v?'Photo enregistrée':'Photo d’origine rétablie')}
+$('phx').onclick=function(){phClose()};$('phrs').onclick=function(){phSet('')};
+$('ph').addEventListener('click',function(e){if(e.target===$('ph'))phClose()});
+$('ph').addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();phClose()}});
+$('phapp').onclick=function(){var g=$('phg');if(!g.hidden){g.hidden=true;return}var c=wcfg(),curv=(c&&c.ai&&c.ai[PH.k])||'';g.innerHTML='';
+  PHA.forEach(function(src){var b=document.createElement('button');b.type='button';b.className=src===curv?'on':'';b.setAttribute('aria-label','Photo '+src.replace(/^img\/|\.jpg$/g,''));b.innerHTML='<img alt="" loading="lazy" src="'+src+'">';b.onclick=function(){phSet(src)};g.appendChild(b)});g.hidden=false};
+/* photo du téléphone : recadrée en carré et réduite à 360 px (légère, synchronisée avec le reste) */
+$('phfi').onchange=function(){var f=this.files&&this.files[0];this.value='';if(!f||!PH)return;
+  if(!/^image\//.test(f.type)){toast('Ce fichier n’est pas une image.');return}
+  var u=URL.createObjectURL(f),im=new Image();
+  im.onload=function(){try{var s=Math.min(im.naturalWidth,im.naturalHeight),cv=document.createElement('canvas');cv.width=cv.height=360;
+      cv.getContext('2d').drawImage(im,(im.naturalWidth-s)/2,(im.naturalHeight-s)/2,s,s,0,0,360,360);URL.revokeObjectURL(u);
+      var q=0.82,dt=cv.toDataURL('image/jpeg',q);while(dt.length>150000&&q>0.4){q-=0.12;dt=cv.toDataURL('image/jpeg',q)}
+      if(!AIRE.test(dt)){toast('Photo impossible à utiliser.');return}phSet(dt)}catch(e){toast('Photo impossible à utiliser.')}};
+  im.onerror=function(){URL.revokeObjectURL(u);toast('Photo illisible.')};im.src=u};
 /* Compatibilité avec le reste de l'appli */
 function hrefresh(){wbuild()}
 function hfxFill(){}
@@ -1422,7 +1473,7 @@ window.addEventListener('resize',homeFitSoon);window.addEventListener('orientati
 homeFitSoon();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
 (function(){var n=0,now=Date.now();items.forEach(function(x){if(x.k||x.del)return;var sn=shareName(x.t);if(sn&&sn!==x.t){x.t=sn.slice(0,200);x.u=now;n++}});if(n)save()})(); /* titres de partage déjà enregistrés (v17) */
-var APPV=22;$('ver').textContent='Version '+APPV;$('wver').textContent='v'+APPV;
+var APPV=23;$('ver').textContent='Version '+APPV;$('wver').textContent='v'+APPV;
 warn();render();pull();route();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))(function(){
   var had=!!navigator.serviceWorker.controller,done=false;
