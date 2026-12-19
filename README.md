@@ -4,10 +4,11 @@ Toutes tes playlists (Spotify, Deezer, YouTube…) rangées à ta façon : appli
 
 ## Versions
 
-Le numéro est le même partout : en bas de l’accueil (« v26 »), dans les réglages (« Version 26 ») et dans `sw.js` (`mypl-v26`). Il augmente de 1 à chaque mise en ligne.
+Le numéro est le même partout : en bas de l’accueil (« v27 »), dans les réglages (« Version 27 ») et dans `sw.js` (`mypl-v27`). Il augmente de 1 à chaque mise en ligne.
 
 | Version | Date | Changements |
 |---|---|---|
+| 27 | 19/12/2026 | Molette : la case de sélection s’arrête au bord de l’arc (plus de dépassement) ; halo violet le long du bord extérieur de chaque arc affiché. Carré d’aperçu : liseré violet dégradé et halo, comme dans les autres applis. |
 | 26 | 19/12/2026 | Marque-page « À découvrir » retiré sous l’aperçu (le choix se fait au partage et dans la fiche) ; le carré d’aperçu gagne la place libérée. |
 | 25 | 19/12/2026 | Plus de doublon : une playlist est reconnue par son identifiant (partage ou lien collé). Crayon en bas à droite de toutes les vignettes (sections, ambiances, styles, interprètes, playlists) ; cœur des playlists en bas à gauche ; plus de nom sous l’aperçu. Sections : nom, photo, accès à « Mes playlists et réglages ». Ambiances, styles, interprètes : nom, photo et « Supprimer » (le mot est retiré des playlists). Bouton Supprimer de la fiche en rouge. Fenêtres au-dessus du clavier. |
 | 24 | 19/12/2026 | Titres sur les photos : plus de mot coupé (la taille baisse si besoin). Ambiance : crayon en bas à droite du carré (nom et photo dans une même fenêtre) à la place du bouton photo et du nom sous le carré. Toutes les fenêtres : titre centré dans la police des titres et flèche retour en haut à droite. Après un partage : « Où je dois la ranger ? » avec « Mes coups de cœur » et « À découvrir ». |
