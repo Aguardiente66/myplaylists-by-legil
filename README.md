@@ -4,10 +4,11 @@ Toutes tes playlists (Spotify, Deezer, YouTube…) rangées à ta façon : appli
 
 ## Versions
 
-Le numéro est le même partout : en bas de l’accueil (« v21 »), dans les réglages (« Version 21 ») et dans `sw.js` (`mypl-v21`). Il augmente de 1 à chaque mise en ligne.
+Le numéro est le même partout : en bas de l’accueil (« v22 »), dans les réglages (« Version 22 ») et dans `sw.js` (`mypl-v22`). Il augmente de 1 à chaque mise en ligne.
 
 | Version | Date | Changements |
 |---|---|---|
+| 22 | 19/12/2026 | Tous les arcs de la molette tournent en boucle, comme le premier : plus de bout ni de case vide, la molette ne bloque jamais (sous-sections, playlists, plateformes). |
 | 21 | 19/12/2026 | Clé YouTube ajoutée (limitée au site et à YouTube Data API v3) : le classement automatique des playlists YouTube Music lit désormais leurs morceaux (artistes, styles via Deezer). |
 | 20 | 18/12/2026 | Le premier arc de la molette tourne à nouveau en boucle, sans emplacement vide ; les autres arcs gardent leurs emplacements vides et s’arrêtent aux bouts. |
 | 19 | 18/12/2026 | Accueil au style clair des autres applis. Molette tactile : toucher une case la choisit, la toucher encore (ou toucher l’aperçu) l’ouvre ; quatre flèches autour du joystick à la place du texte d’aide. Plus de cases répétées : emplacements vides colorés, la molette s’arrête aux bouts. « Plateformes » remplacé par « Ajouter une playlist » (ouvre Spotify, Deezer, YouTube Music, Apple Music ou Amazon Music). Loupe et + du haut retirés : le crayon sous une section ouvre la liste et les réglages. Plus d’écran « Bienvenue ». |

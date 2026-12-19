@@ -1211,9 +1211,9 @@ function wtree(){
 var WPOSK='mypl-pos-v1',WRS=null;try{WRS=JSON.parse(localStorage.getItem(WPOSK)||'null')}catch(e){}
 function wsavePos(){try{var p=[];for(var k=0;k<=W.d;k++){var n=wnode(k);if(!n)break;p.push(n.oid)}localStorage.setItem(WPOSK,JSON.stringify(p))}catch(e){}}
 document.addEventListener('visibilitychange',function(){if(document.hidden)wsavePos()});window.addEventListener('pagehide',wsavePos);
-/* v20 : le premier arc tourne en boucle ; les autres arcs s'arrêtent aux bouts */
-function wcl(k,v){if(k===0)return v;var n=(W.L[k]||[]).length;return Math.max(0,Math.min(n-1,v))}
-function wnode(k){var l=W.L[k];return l&&l.length?l[k===0?wmod(Math.round(W.t[k]),l.length):wcl(k,Math.round(W.t[k]))]:null}
+/* v22 : tous les arcs tournent en boucle, comme le premier (plus de bout ni de case vide) */
+function wcl(k,v){return v}
+function wnode(k){var l=W.L[k];return l&&l.length?l[wmod(Math.round(W.t[k]),l.length)]:null}
 function wbuild(){
   if(W.drag||W.spin||W.down){W.pend=true;return}W.pend=false;
   var keep=[],rs=WRS;WRS=null;if(rs&&rs.length){keep=rs;W.d=rs.length-1;for(var z=0;z<=W.d;z++)W.t[z]=W.p[z]=0}else for(var k=0;k<=W.d;k++){var n0=wnode(k);keep.push(n0?n0.oid:null)}
@@ -1269,7 +1269,7 @@ function wheart(d){var cov=$('wcov');
 function wdraw(){
   var h='',st,r0,r1,d=W.d,L=W.L;
   if(d===0){h=wring(L[0],W.p[0],WSI,WRIN,WRO1,true,16,WLR,true);st=WSI;r0=WRIN;r1=WRO1}
-  else{var ri=d===1?WRO1-(WRO1-WRI1)*W.grow:WRI1,ro=ri+6;h=wring(L[d-1],W.p[d-1],WSI,WRIN,ri,false,d===1&&W.grow<0.5?16:13,WLR,d===1);r1=ro+(WRO1-ro)*W.grow;h+=wring(L[d],W.p[d],WSO,ro,r1,true,13.5);st=WSO;r0=ro}
+  else{var ri=d===1?WRO1-(WRO1-WRI1)*W.grow:WRI1,ro=ri+6;h=wring(L[d-1],W.p[d-1],WSI,WRIN,ri,false,d===1&&W.grow<0.5?16:13,WLR,true);r1=ro+(WRO1-ro)*W.grow;h+=wring(L[d],W.p[d],WSO,ro,r1,true,13.5,0,true);st=WSO;r0=ro}
   $('wrings').innerHTML=h;
   var w='';if(!W.drag)[-1,1].forEach(function(s){var A=wXY(s*st/2,r0-2),B=wXY(s*st/2,r1+9);w+='<line x1="'+A[0]+'" y1="'+A[1]+'" x2="'+B[0]+'" y2="'+B[1]+'" stroke="#c44dff" stroke-width="3.5" stroke-linecap="round"/>'});
   $('wwin').innerHTML=w;
@@ -1296,7 +1296,7 @@ function wdraw(){
 }
 function wloop(now){
   var dt=Math.min(0.05,(now-(W.lastT||now))/1000);W.lastT=now;var d=W.d;
-  if(W.spin&&W.rate){W.t[d]=d===0?W.t[d]-W.rate*dt:Math.max(0,Math.min(W.L[d].length-1,W.t[d]-W.rate*dt));W.p[d]=W.t[d];W.mdir=W.rate>0?-1:1;var idx=Math.round(W.t[d]);if(idx!==W.lastIdx){W.lastIdx=idx;wbuzz()}}
+  if(W.spin&&W.rate){W.t[d]-=W.rate*dt;W.p[d]=W.t[d];W.mdir=W.rate>0?-1:1;var idx=Math.round(W.t[d]);if(idx!==W.lastIdx){W.lastIdx=idx;wbuzz()}}
   if(W.drag&&W.drag.moved&&Math.abs(W.drag.a)>WH.edge){W.drag.acc=(W.drag.acc||0)+dt;if(W.drag.acc>WH.edgeEvery){W.drag.acc=0;W.t[d]=wcl(d,W.t[d]+(W.drag.a>0?1:-1));wdragTo(Math.round(W.t[d]+W.drag.a/wst()))}}else if(W.drag)W.drag.acc=0;
   var busy=false;for(var l=0;l<=d;l++){if(W.spin&&l===d)continue;var q=W.t[l]-W.p[l];if(Math.abs(q)>0.003){W.p[l]+=q*WJ.ease;busy=true}else W.p[l]=W.t[l]}
   wdraw();W.raf=(busy||W.spin||W.down||W.drag)?requestAnimationFrame(wloop):null}
@@ -1363,7 +1363,7 @@ function wfit(){var h=$('home');if(h.style.display==='none')return;var m=$('wmid
       if(W.d>0&&r>=WRIN-4&&r<WRI1+3){e.preventDefault();tapIn={x:p[0],y:p[1]};try{sv.setPointerCapture(e.pointerId)}catch(x){}return} /* arc intérieur : y revenir */
       if(r<rr[0]-4||r>rr[1]+10)return;e.preventDefault();px0=p[0];py0=p[1];try{sv.setPointerCapture(e.pointerId)}catch(x){}
       clearTimeout(pressT);pressT=setTimeout(function(){pressT=null;W.t[W.d]=W.p[W.d]=Math.round(W.t[W.d]);var a=polar(px0,py0),slot=Math.round(W.t[W.d]+a/wst()),L=W.L[W.d];
-        if(W.d>0&&(slot<0||slot>=L.length))return;if(W.d===0)slot=Math.round(W.t[0])+Math.round(a/wst());if(L[wmod(slot,L.length)].plat)return;
+        slot=Math.round(W.t[W.d])+Math.round(a/wst());if(L[wmod(slot,L.length)].plat)return;
         W.drag={item:L[wmod(slot,L.length)],slot:slot,a:a,moved:false,x:px0,y:py0,acc:0};wbuzz(25);wkick()},WH.hold);return}
     e.preventDefault();
     if(!W.L[W.d]||!W.L[W.d].length)return;W.down=true;x0=p[0];y0=p[1];mode=null;done=false;W.rate=0;mv=0;try{sv.setPointerCapture(e.pointerId)}catch(x){}wkick()});
@@ -1379,9 +1379,9 @@ function wfit(){var h=$('home');if(h.style.display==='none')return;var m=$('wmid
     else if((mode==='up'||mode==='down')&&!done&&mag>0.65&&ang(dx,dy)>45&&((mode==='up'&&dy<0)||(mode==='down'&&dy>0))){done=true;if(mode==='up')wpress();else wback()}
     wkick()});
   /* toucher une case : l'amener dans la zone violette ; la toucher encore : l'ouvrir */
-  function tapAct(x,y){var L=W.L[W.d],cur=Math.round(W.t[W.d]),slot=Math.round(W.t[W.d]+polar(x,y)/wst());if(W.d>0&&(slot<0||slot>=L.length))return;
+  function tapAct(x,y){var cur=Math.round(W.t[W.d]),slot=cur+Math.round(polar(x,y)/wst());
     if(slot===cur)wpress();else{W.t[W.d]=slot;wbuzz();wkick()}}
-  function tapInner(x,y){var k=W.d-1,L=W.L[k],slot=Math.round(W.p[k]+polar(x,y)/WSI);if(k>0&&(slot<0||slot>=L.length))return;
+  function tapInner(x,y){var k=W.d-1,slot=Math.round(W.p[k])+Math.round(polar(x,y)/WSI);
     wbuzz([10,40,10]);W.d=k;W.L.length=W.t.length=W.p.length=k+1;W.grow=1;W.t[k]=slot;wkick()}
   /* toucher une flèche autour du joystick */
   function tapArrow(){var dx=x0-WCX,dy=y0-WCY;if(Math.hypot(dx,dy)<27)return;if(Math.abs(dx)>Math.abs(dy))wstep(dx>0?-1:1);else if(dy<0)wpress();else wback()}
@@ -1422,7 +1422,7 @@ window.addEventListener('resize',homeFitSoon);window.addEventListener('orientati
 homeFitSoon();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
 (function(){var n=0,now=Date.now();items.forEach(function(x){if(x.k||x.del)return;var sn=shareName(x.t);if(sn&&sn!==x.t){x.t=sn.slice(0,200);x.u=now;n++}});if(n)save()})(); /* titres de partage déjà enregistrés (v17) */
-var APPV=21;$('ver').textContent='Version '+APPV;$('wver').textContent='v'+APPV;
+var APPV=22;$('ver').textContent='Version '+APPV;$('wver').textContent='v'+APPV;
 warn();render();pull();route();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))(function(){
   var had=!!navigator.serviceWorker.controller,done=false;
