@@ -4,10 +4,11 @@ Toutes tes playlists (Spotify, Deezer, YouTube…) rangées à ta façon : appli
 
 ## Versions
 
-Le numéro est le même partout : en bas de l’accueil (« v23 »), dans les réglages (« Version 23 ») et dans `sw.js` (`mypl-v23`). Il augmente de 1 à chaque mise en ligne.
+Le numéro est le même partout : en bas de l’accueil (« v24 »), dans les réglages (« Version 24 ») et dans `sw.js` (`mypl-v24`). Il augmente de 1 à chaque mise en ligne.
 
 | Version | Date | Changements |
 |---|---|---|
+| 24 | 19/12/2026 | Titres sur les photos : plus de mot coupé (la taille baisse si besoin). Ambiance : crayon en bas à droite du carré (nom et photo dans une même fenêtre) à la place du bouton photo et du nom sous le carré. Toutes les fenêtres : titre centré dans la police des titres et flèche retour en haut à droite. Après un partage : « Où je dois la ranger ? » avec « Mes coups de cœur » et « À découvrir ». |
 | 23 | 19/12/2026 | Ambiances : l’aperçu montre une photo avec le nom de l’ambiance (choisie d’après le nom, photo neutre sinon). Bouton photo en bas à gauche du carré : choisir une photo du téléphone (recadrée et réduite) ou une photo de l’appli, ou revenir à la photo d’origine. |
 | 22 | 19/12/2026 | Tous les arcs de la molette tournent en boucle, comme le premier : plus de bout ni de case vide, la molette ne bloque jamais (sous-sections, playlists, plateformes). |
 | 21 | 19/12/2026 | Clé YouTube ajoutée (limitée au site et à YouTube Data API v3) : le classement automatique des playlists YouTube Music lit désormais leurs morceaux (artistes, styles via Deezer). |
