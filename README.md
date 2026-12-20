@@ -8,6 +8,7 @@ Le numéro est le même partout : en bas de l’accueil (« v27 »), dans les r�
 
 | Version | Date | Changements |
 |---|---|---|
+| 31 | 20/12/2026 | Accueil : engrenage en haut à droite qui ouvre « Mes playlists ». Page « Mes playlists » : boutons Exporter et Importer en haut ; flèche pour remonter en haut de la liste (apparaît après défilement). |
 | 30 | 20/12/2026 | Bandeau du bas du téléphone (barre de navigation par gestes) en mauve #8141ed, comme celui du haut, dans l’appli et la page Confidentialité. |
 | 29 | 19/12/2026 | Bandeaux du téléphone (en haut et en bas) en mauve #8141ed au lieu du bleu, dans l’appli, la page Confidentialité et l’appli installée. |
 | 28 | 19/12/2026 | Molette : glisser le doigt sur l’arc le fait tourner exactement comme le joystick (rotation continue, plus bas = plus vite, calage sur la case suivante au lâcher) ; la zone violette reste fixe. |
