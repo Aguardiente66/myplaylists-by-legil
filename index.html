@@ -476,6 +476,7 @@ li .po.pph{width:76px;height:76px;border-radius:12px;display:flex;align-items:ce
 #home .phg img{width:100%;height:100%;object-fit:cover;display:block}
 #home #ph .wrna button{color:#fff}
 #home #rg .wrna{margin-top:16px}#home #rg .wrna button{color:#fff}
+html::after{content:"";position:fixed;left:0;right:0;bottom:0;height:env(safe-area-inset-bottom,0px);background:#8141ed;z-index:2147483647;pointer-events:none}
 </style>
 </head>
 <body>
@@ -1561,7 +1562,7 @@ window.addEventListener('resize',homeFitSoon);window.addEventListener('orientati
 homeFitSoon();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
 (function(){var n=0,now=Date.now();items.forEach(function(x){if(x.k||x.del)return;var sn=shareName(x.t);if(sn&&sn!==x.t){x.t=sn.slice(0,200);x.u=now;n++}});if(n)save()})(); /* titres de partage déjà enregistrés (v17) */
-var APPV=29;$('ver').textContent='Version '+APPV;$('wver').textContent='v'+APPV;
+var APPV=30;$('ver').textContent='Version '+APPV;$('wver').textContent='v'+APPV;
 warn();render();pull();route();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))(function(){
   var had=!!navigator.serviceWorker.controller,done=false;
