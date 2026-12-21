@@ -480,6 +480,9 @@ li .po.pph{width:76px;height:76px;border-radius:12px;display:flex;align-items:ce
 #hd .ftop{margin:0 0 14px}#hd .ftop button{white-space:nowrap}
 #totop{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;width:48px;height:48px;min-width:0;padding:0;margin:0;border:0!important;background:transparent!important;box-shadow:none!important;color:#7a4cf0!important;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 4px rgba(255,255,255,.9))}#totop.on{opacity:1;pointer-events:auto}
 html::after{content:"";position:fixed;left:0;right:0;bottom:0;height:env(safe-area-inset-bottom,0px);background:#8141ed;z-index:2147483647;pointer-events:none}
+#home .wgear.wshr{right:auto;left:8px}
+#home .wtop{min-height:44px}#home .wtop h1.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0;margin:-1px}
+#home .wt.wlogo{background:#06050f;padding:0}
 </style>
 </head>
 <body>
@@ -491,7 +494,8 @@ html::after{content:"";position:fixed;left:0;right:0;bottom:0;height:env(safe-ar
   </svg>
   <div class="wtop">
     
-    <h1>My Playlists</h1>
+    <button type="button" class="wgear wshr" id="wshr" aria-label="Partager l’application" title="Partager l’application"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11A2.99 2.99 0 0 0 21 5a3 3 0 1 0-5.91.7L8.04 9.81A2.99 2.99 0 0 0 3 12a3 3 0 0 0 5.04 2.19l7.12 4.16c-.05.21-.08.43-.08.65A2.92 2.92 0 1 0 18 16.08z"/></svg></button>
+    <h1 class="vh">My Playlists</h1>
     <button type="button" class="wgear" id="wgear" aria-label="Mes playlists et réglages" title="Mes playlists et réglages" onclick="location.hash='#liste'"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94a7.07 7.07 0 0 0 0-1.88l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54A.5.5 0 0 0 13.9 2.5h-3.84a.5.5 0 0 0-.49.42l-.36 2.54c-.59.24-1.13.56-1.62.94l-2.39-.96a.5.5 0 0 0-.61.22L2.67 8.98a.5.5 0 0 0 .12.64l2.03 1.58a7.07 7.07 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.3.61.22l2.39-.96c.49.38 1.03.7 1.62.94l.36 2.54c.05.24.25.42.49.42h3.84c.24 0 .44-.18.49-.42l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.48 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
     
   </div>
@@ -1281,9 +1285,9 @@ function wtree(){
   return word(R,'root');
 }
 /* v18 : position de la molette retenue (par appareil, non synchronisée) pour revenir au même endroit si Android ferme l'appli */
-var WPOSK='mypl-pos-v1',WRS=null;try{WRS=JSON.parse(localStorage.getItem(WPOSK)||'null')}catch(e){}
-function wsavePos(){try{var p=[];for(var k=0;k<=W.d;k++){var n=wnode(k);if(!n)break;p.push(n.oid)}localStorage.setItem(WPOSK,JSON.stringify(p))}catch(e){}}
-document.addEventListener('visibilitychange',function(){if(document.hidden)wsavePos()});window.addEventListener('pagehide',wsavePos);
+/* v32 : l'appli s'ouvre sur « Playlists », sauf dans l'heure qui suit l'ouverture d'une playlist dans sa plateforme (reprise après une écoute) */
+var WPOSK='mypl-pos-v1',WPOSD=3600000,WRS=null;try{var wp0=JSON.parse(localStorage.getItem(WPOSK)||'null');if(wp0&&Array.isArray(wp0.p)&&typeof wp0.t==='number'&&Date.now()-wp0.t>=0&&Date.now()-wp0.t<WPOSD)WRS=wp0.p.filter(function(x){return typeof x==='string'}).slice(0,6);localStorage.removeItem(WPOSK)}catch(e){}
+function wsavePos(){try{var p=[];for(var k=0;k<=W.d;k++){var n=wnode(k);if(!n)break;p.push(n.oid)}localStorage.setItem(WPOSK,JSON.stringify({p:p,t:Date.now()}))}catch(e){}}
 /* v22 : tous les arcs tournent en boucle, comme le premier (plus de bout ni de case vide) */
 function wcl(k,v){return v}
 function wnode(k){var l=W.L[k];return l&&l.length?l[wmod(Math.round(W.t[k]),l.length)]:null}
@@ -1295,6 +1299,7 @@ function wbuild(){
     var idx=-1;for(var i=0;i<L.length;i++)if(L[i].oid===keep[k2]){idx=i;break}
     if(idx<0&&rs){W.d=0;W.t[0]=W.p[0]=0;break}
     if(idx<0&&k2===0&&!rs&&keep[0]==null&&!discsAll().length)for(var ai=0;ai<L.length;ai++)if(L[ai].add)idx=ai;
+    if(idx<0&&k2===0&&!rs&&keep[0]==null&&discsAll().length)for(var aj=0;aj<L.length;aj++)if(L[aj].gk==='all')idx=aj;
     if(idx>-1){W.t[k2]=W.p[k2]=idx}else{W.t[k2]=W.p[k2]=Math.min(Math.max(0,Math.round(W.t[k2])),L.length-1)}
     if(k2<W.d){var n=L[wmod(Math.round(W.t[k2]),L.length)];if(!n||!n.c){W.d=k2;break}W.L[k2+1]=n.c}}
   W.L.length=W.d+1;W.t.length=W.d+1;W.p.length=W.d+1;wdraw();
@@ -1357,7 +1362,7 @@ function wdraw(){
   $('whint').textContent=W.msg||'';
   if(nd.add||nd.plat){wheart(null);wpen(null);$('wed').hidden=$('wtd').hidden=true;$('wnm').textContent=nd.n;var pk=nd.add?'add':'pf'+nd.plat;
     if(cov.getAttribute('data-k')!==pk){cov.setAttribute('data-k',pk);cov.style.backgroundColor='#fff';
-      cov.innerHTML='<div class="wm g1"><div class="wt '+(nd.add?'wbig">+':'wpf" style="background:'+PCOL[nd.plat]+'">'+esc(nd.plat))+'</div></div>'}
+      cov.innerHTML='<div class="wm g1">'+(nd.add?'<div class="wt wbig">+</div>':'<div class="wt wpf" style="background:'+PCOL[nd.plat]+'">'+esc(nd.plat)+'</div>')+'</div>'}
     $('wsub').textContent=nd.add?'Choisis ta plateforme':'';halo.style.backgroundColor=nd.add?'#8141ed':PCOL[nd.plat];return}
   var leaf=!nd.c,col=WCOL[whash(nd.n)%WCOL.length];
   $('wnm').textContent='';$('wed').hidden=true;$('wtd').hidden=!leaf;
@@ -1422,7 +1427,7 @@ function wopen(d){var it=amzIntent(d.url);if(!it){window.open(d.url,'_blank','no
   var f=function(){location.href=it};if(W.down)W.go=f;else f()} /* au lâcher : Android exige un vrai geste terminé */
 function wpress(){var nd=wnode(W.d);if(!nd)return;if(nd.c&&!nd.c.length){wsay('Aucune playlist ici pour l’instant');return}wbuzz(15);wflash('#8141ed');
   if(nd.plat){wopen({url:PLU[nd.plat]});toast('Ouverture de '+nd.plat+'… choisis une playlist, puis Partager → My Playlists',3500);return}
-  if(!nd.c){var d=nd.d;if(d.url){wopen(d);toast('Ouverture dans '+(d.f==='Autre'?'la plateforme':d.f)+'…')}else open(d.id);return}
+  if(!nd.c){var d=nd.d;if(d.url){wsavePos();wopen(d);toast('Ouverture dans '+(d.f==='Autre'?'la plateforme':d.f)+'…')}else open(d.id);return}
   W.t[W.d]=W.p[W.d]=Math.round(W.t[W.d]);W.d++;W.L[W.d]=nd.c;W.p[W.d]=W.t[W.d]=0;W.grow=0;wanim(0,1,320)}
 function wback(){if(W.d===0){wsay('Tu es déjà au premier niveau');return}wbuzz([10,40,10]);wflash('#7F77DD');wanim(1,0,260,function(){W.d--;W.L.length=W.d+1;W.grow=1;wdraw()})}
 function wstopSpin(){if(!W.spin)return;W.spin=false;W.rate=0;var v=W.t[W.d];
@@ -1491,10 +1496,11 @@ function wfitCaps(root){if(!root)return;var cx=WFC||(WFC=document.createElement(
 /* v23-v25 : vignettes des sections (1er arc) et des ambiances, styles, interprètes : photo remplaçable ; crayon en bas à droite partout */
 function wcat(nd){return !!(nd&&nd.c&&((nd.gk&&!nd.add)||nd.ck==='g'||nd.ck==='sy'||nd.ck==='ar'))}
 function wcatK(nd){return nd.gk?'s:'+nd.gk:(nd.ck==='g'?'':nd.ck+':')+String(nd.val).toLowerCase()}
-function wdefPh(nd){return nd.gk?'':wphoto({t:nd.val,id:'amb:'+String(nd.val).toLowerCase()})}
+var WLOGO='icon-512.png';
+function wdefPh(nd){return nd.gk?(nd.gk==='all'?WLOGO:''):wphoto({t:nd.val,id:'amb:'+String(nd.val).toLowerCase()})}
 function wamb(nd){var c=wcfg(),v=c&&c.ai&&c.ai[wcatK(nd)];return v||wdefPh(nd)}
-function wambCov(cov,nd,src){cov.style.backgroundColor='#fff';
-  cov.innerHTML='<div class="wm g1"><div class="wt" style="background-color:'+WCOL[whash(nd.n)%WCOL.length]+'"><img alt="" draggable="false" src="'+esc(src)+'"><span class="wcap">'+esc(nd.n)+'</span></div></div>';
+function wambCov(cov,nd,src){cov.style.backgroundColor='#fff';var lg=src===WLOGO;
+  cov.innerHTML='<div class="wm g1"><div class="wt'+(lg?' wlogo':'')+'" style="background-color:'+(lg?'#06050f':WCOL[whash(nd.n)%WCOL.length])+'"><img alt="'+(lg?'My Playlists':'')+'" draggable="false" src="'+esc(src)+'">'+(lg?'':'<span class="wcap">'+esc(nd.n)+'</span>')+'</div></div>';
   var im=cov.querySelector('img');im.onerror=function(){im.remove()};wfitCaps(cov)}
 var WPN=null;
 function wpen(nd){var cov=$('wcov');
@@ -1567,7 +1573,11 @@ window.addEventListener('resize',homeFitSoon);window.addEventListener('orientati
 homeFitSoon();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
 (function(){var n=0,now=Date.now();items.forEach(function(x){if(x.k||x.del)return;var sn=shareName(x.t);if(sn&&sn!==x.t){x.t=sn.slice(0,200);x.u=now;n++}});if(n)save()})(); /* titres de partage déjà enregistrés (v17) */
-var APPV=31;$('ver').textContent='Version '+APPV;$('wver').textContent='v'+APPV;
+/* v32 : partager l'application (fenêtre de partage du téléphone, sinon copie du lien) */
+(function(){var U='https://aguardiente66.github.io/myplaylists-by-legil/',T='My Playlists : range toutes tes playlists (Spotify, Deezer, YouTube…) au même endroit, sans compte ni pub.';
+  $('wshr').onclick=function(){if(navigator.share){navigator.share({title:'My Playlists',text:T,url:U}).catch(function(){});return}
+    var all=T+' '+U;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(all).then(function(){toast('Lien copié')},function(){prompt('Copie ce lien :',U)});else prompt('Copie ce lien :',U)}})();
+var APPV=32;$('ver').textContent='Version '+APPV;$('wver').textContent='v'+APPV;
 (function(){var b=$('totop');function up(){b.classList.toggle('on',$('app').style.display!=='none'&&window.scrollY>400)}window.addEventListener('scroll',up,{passive:true});window.addEventListener('hashchange',up);b.onclick=function(){window.scrollTo({top:0,behavior:'smooth'})}})();
 warn();render();pull();route();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))(function(){
