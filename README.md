@@ -8,6 +8,8 @@ Le numéro est le même partout : en bas de l’accueil (« v27 »), dans les r�
 
 | Version | Date | Changements |
 |---|---|---|
+| 34 | 25/12/2026 | « Ajouter une playlist » : le carré de chaque plateforme explique les 3 étapes (« Sur Spotify » : choisis une playlist, appuie sur Partager, choisis My Playlists) avec un bouton pour ouvrir la plateforme, à la place du message qui passait trop vite. Sur iPhone, ordinateur ou si l’appli n’est pas installée (pas de partage possible) : copier le lien, puis bouton « Coller le lien ». |
+| 33 | 22/12/2026 | Synchronisation Google : se déconnecter ne retire plus l’autorisation Google (commune aux applis by Le Gil) ; une modification faite pendant une synchronisation n’est plus marquée comme synchronisée par erreur ; les modifications en attente partent quand l’appli passe en arrière-plan. |
 | 32 | 21/12/2026 | Accueil : titre retiré, icône « Partager l’application » en haut à gauche (en miroir de l’engrenage), logo de l’appli dans l’aperçu de la section « Playlists ». L’appli s’ouvre sur « Playlists », sauf dans l’heure qui suit l’ouverture d’une playlist dans sa plateforme (elle revient alors sur cette playlist). |
 | 31 | 20/12/2026 | Accueil : engrenage en haut à droite qui ouvre « Mes playlists ». Page « Mes playlists » : boutons Exporter et Importer en haut ; flèche pour remonter en haut de la liste (apparaît après défilement). |
 | 30 | 20/12/2026 | Bandeau du bas du téléphone (barre de navigation par gestes) en mauve #8141ed, comme celui du haut, dans l’appli et la page Confidentialité. |

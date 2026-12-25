@@ -483,6 +483,18 @@ html::after{content:"";position:fixed;left:0;right:0;bottom:0;height:env(safe-ar
 #home .wgear.wshr{right:auto;left:8px}
 #home .wtop{min-height:44px}#home .wtop h1.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0;margin:-1px}
 #home .wt.wlogo{background:#06050f;padding:0}
+/* v34 : mode d'emploi en 3 étapes dans le carré d'une plateforme ; --wu = 1 % du côté du carré (wfit) */
+#home .wgd{--u:var(--wu,3.4px);position:absolute;inset:0;display:flex;flex-direction:column;gap:calc(var(--u)*2.5);padding:calc(var(--u)*5);box-sizing:border-box;color:#fff;animation:wpop .28s cubic-bezier(.2,.8,.3,1.2) both}
+#home .wgd .wgt{font-size:calc(var(--u)*7);line-height:1.15;font-weight:700;text-align:center;color:#fff}
+#home .wgd .wgl{flex:1;min-height:0;display:flex;align-items:center;gap:calc(var(--u)*2.5);padding:0 calc(var(--u)*3.5);background:#1b1440;border-radius:calc(var(--u)*4);color:#fff;font-size:max(12px,calc(var(--u)*4.7));font-weight:600;line-height:1.2;text-align:center}
+#home .wgd .wgl>span{flex:1;min-width:0}
+#home .wgd .wgl>b{flex:none;width:calc(var(--u)*8);height:calc(var(--u)*8);border-radius:50%;background:#7c4dff;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+#home .wgd .wgl>svg,#home .wgd .wgl>img{position:static;flex:none;width:calc(var(--u)*8);height:calc(var(--u)*8);border-radius:calc(var(--u)*2)}
+#home .wgd .wga{display:flex;gap:calc(var(--u)*2.5)}
+#home .wgd button{flex:1 1 0;min-width:0;min-height:0;height:calc(var(--u)*13);margin:0;padding:0 calc(var(--u)*.5);background:#7c4dff!important;color:#fff!important;border:2px solid #fff!important;border-radius:99px;box-shadow:none!important;font:inherit;font-size:max(10.5px,calc(var(--u)*5.3));font-weight:700;line-height:1.1;-webkit-tap-highlight-color:transparent;white-space:nowrap;cursor:pointer}
+#home .wcov{-webkit-tap-highlight-color:transparent}#home .wgd button{position:relative}#home .wgd button::before{content:"";position:absolute;inset:-9px -3px}
+#home .wcov.wmini .wgl{display:none}#home .wcov.wmini .wgd{justify-content:center}#home .wcov.wmini .wgd button{height:34px}
+@media (prefers-reduced-motion:reduce){#home .wgd{animation:none}}
 </style>
 </head>
 <body>
@@ -926,7 +938,7 @@ $('save').onclick=function(){
   if(!$('f-t').value.trim()){if($('edf').hidden){edShow()}$('scmsg').textContent='Donne un nom à la playlist.';$('f-t').focus();return}
   var d=edRecord(),du=d.url&&dupOf(d.url,cur);if(du){edShow();$('scmsg').textContent='Déjà dans tes playlists : « '+du.t+' ». Elle n’a pas été ajoutée une deuxième fois.';return}
   var nw=!cur;if(cur){items=items.map(function(x){return x.id===cur?d:x})}else{items.push(d)}
-  save();close();render();if(nw)autoTag(d.id);
+  save();close();render();if(nw&&location.hash!=='#liste'){hfilm(d.id);toast('Playlist ajoutée : '+d.t)}if(nw)autoTag(d.id);
 };
 $('del').onclick=function(){
   if(!cur)return;
@@ -1290,6 +1302,14 @@ var WPOSK='mypl-pos-v1',WPOSD=3600000,WRS=null;try{var wp0=JSON.parse(localStora
 function wsavePos(){try{var p=[];for(var k=0;k<=W.d;k++){var n=wnode(k);if(!n)break;p.push(n.oid)}localStorage.setItem(WPOSK,JSON.stringify({p:p,t:Date.now()}))}catch(e){}}
 /* v22 : tous les arcs tournent en boucle, comme le premier (plus de bout ni de case vide) */
 function wcl(k,v){return v}
+/* v34 : ajouter une playlist expliqué dans le carré de la plateforme. Seule l'appli installée sur Android apparaît dans la liste de partage ;
+   ailleurs (iPhone, navigateur, ordinateur) on copie le lien et on revient le coller. WGP : plateformes où il faut passer par « Plus » pour voir la liste d'Android. */
+var WSHR=/Android/i.test(navigator.userAgent)&&!!window.matchMedia&&['standalone','fullscreen','minimal-ui'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}),WGP={'Spotify':1,'Amazon Music':1};
+var WGI={list:'M3 6h12v2H3zm0 4h12v2H3zm0 4h8v2H3zm14-8v8.2a3 3 0 1 0 2 2.8V8h3V6z',share:'M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11A2.99 2.99 0 0 0 21 5a3 3 0 1 0-5.91.7L8.04 9.81A2.99 2.99 0 0 0 3 12a3 3 0 0 0 5.04 2.19l7.12 4.16c-.05.21-.08.43-.08.65A2.92 2.92 0 1 0 18 16.08z',copy:'M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z'};
+function wguide(p){var ic=function(k){return '<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="'+WGI[k]+'"/></svg>'},l=function(n,t,i){return '<div class="wgl"><b>'+n+'</b><span>'+t+'</span>'+i+'</div>'},me='<img src="icon-192.png" alt="" draggable="false">';
+  return '<div class="wgd" style="background:'+PCOL[p]+'"><div class="wgt">Sur '+esc(p)+'</div>'+l(1,'Choisis une playlist',ic('list'))+
+    (WSHR?l(2,'Appuie sur Partager',ic('share'))+l(3,(WGP[p]?'« Plus » → ':'Choisis ')+'My\u00a0Playlists',me):l(2,'Partager → Copier le lien',ic('copy'))+l(3,'Reviens ici et colle le lien',me))+
+    '<div class="wga"><button type="button" data-w="go">Ouvrir'+(WSHR?' '+esc(p):'')+'</button>'+(WSHR?'':'<button type="button" data-w="paste">Coller le lien</button>')+'</div></div>'}
 function wnode(k){var l=W.L[k];return l&&l.length?l[wmod(Math.round(W.t[k]),l.length)]:null}
 function wbuild(){
   if(W.drag||W.spin||W.down){W.pend=true;return}W.pend=false;
@@ -1362,7 +1382,7 @@ function wdraw(){
   $('whint').textContent=W.msg||'';
   if(nd.add||nd.plat){wheart(null);wpen(null);$('wed').hidden=$('wtd').hidden=true;$('wnm').textContent=nd.n;var pk=nd.add?'add':'pf'+nd.plat;
     if(cov.getAttribute('data-k')!==pk){cov.setAttribute('data-k',pk);cov.style.backgroundColor='#fff';
-      cov.innerHTML='<div class="wm g1">'+(nd.add?'<div class="wt wbig">+</div>':'<div class="wt wpf" style="background:'+PCOL[nd.plat]+'">'+esc(nd.plat)+'</div>')+'</div>'}
+      cov.innerHTML='<div class="wm g1">'+(nd.add?'<div class="wt wbig">+</div>':wguide(nd.plat))+'</div>'}
     $('wsub').textContent=nd.add?'Choisis ta plateforme':'';halo.style.backgroundColor=nd.add?'#8141ed':PCOL[nd.plat];return}
   var leaf=!nd.c,col=WCOL[whash(nd.n)%WCOL.length];
   $('wnm').textContent='';$('wed').hidden=true;$('wtd').hidden=!leaf;
@@ -1426,14 +1446,14 @@ function amzIntent(u){if(!/Android/i.test(navigator.userAgent)||!AMZ.test(u))ret
 function wopen(d){var it=amzIntent(d.url);if(!it){window.open(d.url,'_blank','noopener');return}
   var f=function(){location.href=it};if(W.down)W.go=f;else f()} /* au lâcher : Android exige un vrai geste terminé */
 function wpress(){var nd=wnode(W.d);if(!nd)return;if(nd.c&&!nd.c.length){wsay('Aucune playlist ici pour l’instant');return}wbuzz(15);wflash('#8141ed');
-  if(nd.plat){wopen({url:PLU[nd.plat]});toast('Ouverture de '+nd.plat+'… choisis une playlist, puis Partager → My Playlists',3500);return}
+  if(nd.plat){if(!WSHR)wsavePos();wopen({url:PLU[nd.plat]});var cv=$('wcov');if(cv.style.visibility==='hidden'||cv.classList.contains('wmini'))toast(WSHR?'Choisis une playlist, puis Partager → My Playlists':'Copie le lien d’une playlist, puis reviens le coller ici',3500);return}
   if(!nd.c){var d=nd.d;if(d.url){wsavePos();wopen(d);toast('Ouverture dans '+(d.f==='Autre'?'la plateforme':d.f)+'…')}else open(d.id);return}
   W.t[W.d]=W.p[W.d]=Math.round(W.t[W.d]);W.d++;W.L[W.d]=nd.c;W.p[W.d]=W.t[W.d]=0;W.grow=0;wanim(0,1,320)}
 function wback(){if(W.d===0){wsay('Tu es déjà au premier niveau');return}wbuzz([10,40,10]);wflash('#7F77DD');wanim(1,0,260,function(){W.d--;W.L.length=W.d+1;W.grow=1;wdraw()})}
 function wstopSpin(){if(!W.spin)return;W.spin=false;W.rate=0;var v=W.t[W.d];
   W.t[W.d]=wcl(W.d,W.mdir<0?Math.min(Math.floor(v),W.startT-1):W.mdir>0?Math.max(Math.ceil(v),W.startT+1):Math.round(v));wkick()}
 function wfit(){var h=$('home');if(h.style.display==='none')return;var m=$('wmid'),hl=$('whalo'),c=$('wcov');
-  var s=Math.floor(Math.max(0,Math.min(m.clientHeight-12,m.clientWidth-32,460)));c.style.width=c.style.height=s+'px';c.style.visibility=s<60?'hidden':'';
+  var s=Math.floor(Math.max(0,Math.min(m.clientHeight-12,m.clientWidth-32,460)));c.style.width=c.style.height=s+'px';c.style.visibility=s<60?'hidden':'';c.style.setProperty('--wu',(s/100)+'px');c.classList.toggle('wmini',s<170);
   var hs=Math.round(s*1.25);hl.style.width=hl.style.height=hs+'px';hl.style.left=Math.round((m.clientWidth-hs)/2)+'px';hl.style.top=Math.round((m.clientHeight-hs)/2)+'px';wfitCaps(c)}
 (function(){var sv=$('wsv'),x0=0,y0=0,mode=null,done=false,dir=1,pressT=null,px0=0,py0=0,tapIn=null,mv=0,arcJ=false;
   function pt(e){var r=sv.getBoundingClientRect();return [(e.clientX-r.left)*380/r.width,(e.clientY-r.top)*318/r.height]}
@@ -1481,7 +1501,7 @@ function wfit(){var h=$('home');if(h.style.display==='none')return;var m=$('wmid
     else if(k==='F2'){e.preventDefault();wrename(wnode(W.d))}});
 })();
 $('wed').onclick=function(){var nd=wnode(W.d);if(nd&&nd.d)open(nd.d.id);else if(nd&&nd.c)location.hash='#liste'};
-$('wcov').addEventListener('click',function(){if(!W.drag&&!WR&&W.grow===1)wpress()}); /* toucher l'aperçu = l'ouvrir */
+$('wcov').addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-w=paste]')){open(null);try{$('f-u').focus()}catch(x){}return}if(!W.drag&&!WR&&W.grow===1)wpress()}); /* toucher l'aperçu = l'ouvrir */
 $('wtd').onclick=function(){var nd=wnode(W.d);if(!nd||!nd.d)return;var d=nd.d;if(d.td)delete d.td;else d.td=true;d.u=Date.now();save();wbuild();wsay((d.td?'Ajoutée à « ':'Retirée de « ')+wglabel('todo')+' »')};
 $('wri').addEventListener('input',function(){if(WR)wrinfo()});
 $('wri').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();wrapply(false)}else if(e.key==='Escape'){e.preventDefault();wrclose()}});
@@ -1577,7 +1597,7 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catc
 (function(){var U='https://aguardiente66.github.io/myplaylists-by-legil/',T='My Playlists : range toutes tes playlists (Spotify, Deezer, YouTube…) au même endroit, sans compte ni pub.';
   $('wshr').onclick=function(){if(navigator.share){navigator.share({title:'My Playlists',text:T,url:U}).catch(function(){});return}
     var all=T+' '+U;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(all).then(function(){toast('Lien copié')},function(){prompt('Copie ce lien :',U)});else prompt('Copie ce lien :',U)}})();
-var APPV=33;$('ver').textContent='Version '+APPV;$('wver').textContent='v'+APPV;
+var APPV=34;$('ver').textContent='Version '+APPV;$('wver').textContent='v'+APPV;
 (function(){var b=$('totop');function up(){b.classList.toggle('on',$('app').style.display!=='none'&&window.scrollY>400)}window.addEventListener('scroll',up,{passive:true});window.addEventListener('hashchange',up);b.onclick=function(){window.scrollTo({top:0,behavior:'smooth'})}})();
 warn();render();pull();route();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))(function(){
